@@ -2,7 +2,7 @@
 name: pr-stack-maintain
 description: >-
   Autonomously maintain an existing GitHub PR stack with jj or Git worktrees: inspect bot
-  reviews and CI, fix issues in their owning PRs, restack, push signed updates
+  reviews and CI, fix issues in their owning PRs, restack, push updates
   one PR at a time, then wait 30 minutes and repeat for a bounded cycle count.
   Use when asked to maintain or restack a PR stack, fix stack-wide CI or bot
   findings, or run repeated review-and-CI settling cycles.
@@ -40,7 +40,7 @@ Audit the stack only. Do not edit or push.
   repair-and-push workflow for the identified stack, unless restricted (for example,
   audit-only, do-not-push, or no-replies). This includes scoped fixes, creating or
   amending commits within the recorded commit-count policy, updating commit messages,
-  restacking, signed individual pushes, updating existing PR descriptions, brief
+  restacking, individual pushes, updating existing PR descriptions, brief
   fixing-commit replies, and resolving verified-addressed bot threads. Do not ask
   for separate approval of these routine steps. Merely discussing or editing this
   skill, or vaguely asking to check PRs, is not authority to run it.
@@ -68,7 +68,7 @@ changing the transport does not bypass them.
 
 ## 1. Preflight and record the stack
 
-1. Read repository guidance and the [commit signing policy](../commit-shape/SKILL.md#commit-signing).
+1. Read repository guidance.
    In jj mode, load the `jj` and `jj-pr` skills through the host's skill registry
    or shared skills directory. Reuse their amendment guidance, but **never
    their batch-push shortcuts in this workflow**.
@@ -96,7 +96,7 @@ changing the transport does not bypass them.
    reattaching survivors as necessary. This is structural adoption of a merged
    dependency, not permission to refresh trunk on every cycle. Never replay
    already-landed code or automatically delete its branch. Stop on ambiguous topology.
-6. Default to preserving an existing **one signed commit per PR** stack. If a PR
+6. Default to preserving an existing **one commit per PR** stack. If a PR
    intentionally has multiple commits, preserve that structure; ask before
    flattening it. Record scope and behavioral invariants supplied by the user.
 
@@ -110,7 +110,7 @@ for logs. Record:
 - Per PR: number/URL, local ref/change ID, base ref, observed remote head, expected
   parent, commit count, ready/draft state, and latest verified published head.
 - Review IDs/URLs, finding disposition and proof; CI IDs/URLs/head/conclusions;
-  commands and test results; original and rewritten heads and signature checks.
+  commands and test results; original and rewritten heads.
 - Mergeability and the head/base SHAs it describes; rebase trigger, previous anchor,
   frozen target SHA, and whether an explicit rebase request has been fulfilled.
 - Wait start/end UTC, actual elapsed seconds, head map, and completed cycle count.
@@ -197,15 +197,14 @@ actual final diff. Distinguish local-tool limitations from hosted CI failures.
    parents. In jj, a source rebase can move descendants automatically: enumerate
    its scope first and avoid rewriting unrelated branches. For a verified linear
    Git stack, rebase the root with
-   `git rebase --gpg-sign --onto TARGET_BASE_SHA OLD_ROOT_BASE_SHA ROOT_BRANCH`,
+   `git rebase --onto TARGET_BASE_SHA OLD_ROOT_BASE_SHA ROOT_BRANCH`,
    then apply the child-by-child procedure below using recorded old cut points.
-   Omit `--gpg-sign` only when the cloud signing exception applies.
 3. Resolve conflicts in their owning revisions, preserving intended changes from
    both upstream and the PR. Do not blanket-accept "ours"/"theirs" or drop a feature
    to clear conflicts. Validate affected behavior and inspect every PR's own diff,
    parent, and commit count. Pause only for decisions that cannot be safely inferred.
-4. Publish all affected PRs individually, bottom-up, following the signing
-   policy and remote-head checks. Verify current mergeability again after
+4. Publish all affected PRs individually, bottom-up, following the
+   remote-head checks below. Verify current mergeability again after
    publication. Distinguish GitHub recalculation from a remaining conflict.
    Start a full settling interval for the rewritten head map because older
    CI and wait evidence does not cover those heads.
@@ -221,8 +220,8 @@ conflicts rather than silently adding another rebase/wait cycle.
 Use a scoped fixup and squash into its owner, or an intentional direct amendment,
 following `jj`. Preserve the recorded commit count; do not leave a fixup as an
 extra PR commit. Keep the owner's message when accurate; update it autonomously
-when needed to describe the resulting change. Descendants may rebase automatically after edits **and after
-signing**. Resolve conflicts in each affected revision and review its own patch
+when needed to describe the resulting change. Descendants may rebase automatically
+after edits. Resolve conflicts in each affected revision and review its own patch
 against its new parent. Do not mutate immutable history or use broad rebase aliases
 without proving which revisions they affect. Avoid Git history-mutating commands
 inside a jj-managed workspace.
@@ -232,19 +231,17 @@ inside a jj-managed workspace.
 Inspect `git worktree list --porcelain` before checking out a branch. Use its clean,
 existing worktree or an approved isolated worktree; never force-steal a branch from
 another checkout. Stage only the intended files/hunks and inspect the staged diff.
-For a one-commit PR, amend with signing. Retain an accurate message using
-`git commit --amend --no-edit -S`; when the message needs updating, supply the
-revised message with `git commit --amend -S -F MESSAGE_FILE` without a confirmation
-round trip. Omit explicit signing flags from the commit and rebase commands
-only when the cloud signing exception applies. Respect an explicitly chosen
-multi-commit policy.
+For a one-commit PR, amend the commit. Retain an accurate message using
+`git commit --amend --no-edit`. When the message needs updating, supply the
+revised message with `git commit --amend -F MESSAGE_FILE` without a confirmation
+round trip. Respect an explicitly chosen multi-commit policy.
 
 Restack children onto their newly rewritten immediate parent using the **recorded
 old parent** as the cut point, not a moving branch name or trunk for every child.
 For a verified linear stack, the pattern is:
 
 ```text
-git rebase --gpg-sign --onto NEW_PARENT_SHA OLD_PARENT_SHA CHILD_BRANCH
+git rebase --onto NEW_PARENT_SHA OLD_PARENT_SHA CHILD_BRANCH
 ```
 
 Replace these arguments with verified values; this is not a command to run blindly.
@@ -252,8 +249,7 @@ If the branch was already restacked in this pass, use the corresponding recorded
 parent for that version, not the initial stale one. Resolve conflicts preserving
 both upstream changes and intended child behavior. Inspect the child's own diff
 and commit count after each operation. Stop rather than guess on non-linear history.
-Avoid destructive reset and forced checkout. Follow the signing policy if a
-signer fails.
+Avoid destructive reset and forced checkout.
 
 ## 4. Publish individually, bottom-up
 
@@ -268,8 +264,7 @@ Before **each** PR push:
    this verified expected remote SHA as the lease, not a blindly refreshed value.
 3. For a stacked child, verify its predecessor's live remote head still equals
    the intended parent. Verify the PR's diff, absence of conflicts, commit count,
-   required signatures, and local validation. Follow the commit signing policy
-   for each push.
+   and local validation.
 4. Push **one named ref only**:
    - jj: `jj git push --remote REMOTE --bookmark BOOKMARK`.
      Never use `--tracked`, `--all`, or a multi-bookmark batch here.
@@ -277,17 +272,17 @@ Before **each** PR push:
      lease for rewrites, e.g.
      `git push --force-with-lease=refs/heads/BRANCH:OBSERVED_SHA REMOTE HEAD_SHA:refs/heads/BRANCH`.
      Never use unrestricted `--force`, `--all`, `--mirror`, or implicit multi-ref push.
-5. Read back the remote commit and PR. Verify the resulting SHA, required signatures,
-   parent/base, commit count, and unchanged draft state; record a publication receipt.
-   In jj, signing can change this SHA and descendant SHAs. Refresh local refs and
-   ancestry **before selecting the next PR**, not once for the entire batch.
+5. Read back the remote commit and PR. Verify the published SHA, parent/base,
+   commit count, and unchanged draft state. Record a publication receipt.
+   A jj push can rewrite commit IDs and rebase descendants. Refresh local refs and
+   ancestry **before selecting the next PR**.
 6. Acknowledge and resolve addressed bot threads on this PR:
    - Re-read the thread, its replies, and the current remote head. Confirm the fix
      is present, its validation applies, and no intervening feedback disputes the
      resolution. Leave already-resolved threads alone.
-   - Record the actual fixing commit **after signing/restacking**. For an inherited
-     fix, use the owning PR's fixing commit and verify it is in this PR's published
-     ancestry. Never use an unpublished or pre-signing SHA as publication proof.
+   - Record the fixing commit from the published history. For an inherited fix,
+     use the owning PR's fixing commit and verify it is in this PR's published
+     ancestry.
    - When the reply policy above permits it, post one short in-thread reply:
      "Addressed in" followed by the verified fixing-commit link. Add at most one
      short factual explanation when useful. Do not duplicate an acknowledgement
@@ -343,7 +338,7 @@ and head evidence. If clocks reset or elapsed time cannot be proved, wait again.
 Never invent timestamps, simulate a 30-minute wait with a short sleep, or claim a
 background process will continue if the host did not actually start one.
 
-Stop early for an actual blocker: missing authority, signer/auth failure, unsafe
+Stop early for an actual blocker: missing authority, authentication failure, unsafe
 concurrent edits, ambiguous ownership, an unresolved policy/product decision, or
 infrastructure failure that cannot be safely repaired within scope. Explain the
 smallest needed intervention. A merely slow check is not a fundamental blocker;
@@ -354,7 +349,7 @@ inspect its current step/timeout and keep it pending within the cycle budget.
 Call the run **clean** only when the requested cycles are complete, each final head
 and expected parent is verified, every applicable current-head CI check is settled
 and passing or legitimately skipped, no actionable review finding or confirmed
-merge conflict remains, and source/signature/PR-state invariants hold. Report
+merge conflict remains, and source and PR state invariants hold. Report
 unknown mergeability explicitly; do not claim merge readiness from an unknown result. If a verified-addressed thread remains
 open, say so separately rather than reporting zero unresolved threads.
 

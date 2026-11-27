@@ -2,8 +2,8 @@
 name: jj-pr
 description: >-
   Create or update GitHub pull requests for jj branches, including stacked
-  PRs, existing PR updates, signed pushes, bookmark handling, and body-file
-  based gh commands. Use whenever creating a PR, updating a PR after review
+  PRs, existing PR updates, bookmark handling, and body-file based gh
+  commands. Use whenever creating a PR, updating a PR after review
   fixes, pushing PR branch changes, or editing PR descriptions. Loads
   pr-description for title/body prose and jj-commit for new commits.
 argument-hint: "[optional: PR title or description hint]"
@@ -13,14 +13,10 @@ argument-hint: "[optional: PR title or description hint]"
 
 Create or update a GitHub pull request from the current jj branch.
 Combine commit and PR creation through this workflow when the user requests
-both. Use the selected jj checkout, an authenticated `gh` CLI for the target
-GitHub host, and the signing policy below.
+both. Use the selected jj checkout and an authenticated `gh` CLI for the
+target GitHub host.
 
 **User hint:** $ARGUMENTS
-
-## Commit signing
-
-Before pushing, follow [Commit signing](../commit-shape/SKILL.md#commit-signing).
 
 ## Related skills
 

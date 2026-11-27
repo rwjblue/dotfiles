@@ -16,11 +16,6 @@ Use the checkout selected for the task. Run `jj root` to identify it
 before acting. Commands and revsets marked as custom need the user's jj
 configuration. The core commit and PR workflows use built-in commands.
 
-## Commit signing
-
-Before pushing, follow [Commit signing](../commit-shape/SKILL.md#commit-signing)
-for signer checks, the cloud exception, and signing failures.
-
 ## Core Concepts
 
 - `@` - The working copy commit (always exists)
@@ -187,8 +182,7 @@ jj rebase-private     # Later, rebase private commits onto @
 
 ## Configuration Notes
 
-- **Signing**: `behavior = "drop"` locally (commits may be unsigned), but `revsets.git-sign-on-push = "~signed() & mine()"` signs commits when pushed via 1Password SSH agent. Do not disable this for pushes.
 - **Auto push bookmark**: Creates `rwjblue/push-<change_id>` on push when no bookmark exists
 - **Fetch from all remotes**: `git.fetch = ["glob:*"]` -- handles fork workflows where `origin` and `upstream` both exist
 - **Delta pager**: Used only for `jj diff` (scoped config), not for other commands to avoid terminal clearing
-- **Scoped config**: Different email/signing key for work repos vs personal repos
+- **Scoped config**: Different email addresses for work repos and personal repos

@@ -3,8 +3,7 @@ name: jj-commit
 description: >-
   Create a jujutsu commit for the current working copy. Use when committing
   with jj (not git). Loads the commit-message skill for style, subject/body,
-  confirm vs auto, and citations; this skill covers signing and jj mechanics
-  only.
+  confirm vs auto, and citations.
 argument-hint: "[optional: brief description of changes]"
 ---
 
@@ -16,11 +15,6 @@ Create a commit for current changes with jj. The message comes from the
 Use `jj root` to identify the selected project's checkout before making changes.
 
 **User hint:** $ARGUMENTS
-
-## Commit signing
-
-If the workflow includes a push, follow
-[Commit signing](../commit-shape/SKILL.md#commit-signing) before publishing.
 
 ## Load `commit-message`
 
