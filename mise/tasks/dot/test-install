@@ -12,7 +12,7 @@ export MISE_CONFIG_DIR="$HOME/.config/mise"
 export SHARED_BINUTILS_PATH="$fixture/shared_binutils"
 export XDG_STATE_HOME="$fixture/state"
 export PATH="$fixture/bin:/usr/bin:/bin"
-unset MISE_GLOBAL_CONFIG_FILE FORCE
+unset MISE_GLOBAL_CONFIG_FILE FORCE XDG_CONFIG_HOME
 
 mkdir -p "$HOME/.config" "$MISE_PROJECT_ROOT" "$fixture/bin" "$SHARED_BINUTILS_PATH/target/debug"
 ln -s "$root/packages" "$MISE_PROJECT_ROOT/packages"
@@ -61,6 +61,8 @@ bash "$root/mise/tasks/dot/install"
 
 [[ "$(readlink "$HOME/.config/nvim")" == ../custom-nvim ]]
 [[ "$(readlink "$HOME/.config/starship")" == "$MISE_PROJECT_ROOT/packages-dist/starship/" ]]
+[[ "$(readlink "$HOME/.config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
+[[ -f "$HOME/.config/rex/init.lua" ]]
 [[ -L "$HOME/.zshrc" && -f "$HOME/.zshrc" ]]
 [[ -f "$HOME/.zshrc.local" && -f "$MISE_CONFIG_DIR/mise.lock" ]]
 
@@ -68,9 +70,11 @@ unlink "$HOME/.config/wezterm"
 mkdir "$HOME/.config/wezterm"
 printf 'config to preserve\n' >"$HOME/.config/wezterm/retained.txt"
 printf 'local override\n' >"$HOME/.zshrc.local"
-FORCE=true bash "$root/mise/tasks/dot/install"
+XDG_CONFIG_HOME="$fixture/config" FORCE=true bash "$root/mise/tasks/dot/install"
 
 [[ -L "$HOME/.config/wezterm" && -d "$HOME/.config/wezterm" ]]
+[[ "$(readlink "$fixture/config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
+[[ -f "$fixture/config/rex/init.lua" ]]
 [[ "$(cat "$XDG_STATE_HOME"/dotfiles/backups/*/.config/wezterm/retained.txt)" == 'config to preserve' ]]
 [[ "$(cat "$HOME/.zshrc.local")" == 'local override' ]]
 printf 'Install checks passed.\n'
