@@ -46,6 +46,11 @@ run `mise run pi:settings` on each machine. It merges the checked-in keys into
 the local `~/.pi/agent/settings.json`: shared keys win, while other settings
 and Pi's generated state stay local. Credentials and sessions are not synced.
 
+[Pi Projects](packages/pi/projects/README.md) links focused Pi chats to tasks,
+decisions, and a shared dashboard. In Rex, each project gets a session with
+a coordinator and worker tabs on demand. The dashboard also works in
+regular Pi terminals and in a local browser.
+
 In Rex, type `/btw` to open or focus a floating Pi side chat. It starts with
 a copy of the current conversation (through the last completed turn if Pi
 is busy) and offers only the `read`, `grep`, `find`, and `ls` model tools.

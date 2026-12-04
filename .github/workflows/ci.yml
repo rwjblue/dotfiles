@@ -106,6 +106,33 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
 
+  pi-projects:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: '22', pi: '1.7.0' }
+          - { os: macos-latest, node: '24', pi: '1.8.0' }
+          - { os: windows-latest, node: '24', pi: '1.8.0' }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: packages/pi/projects
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm install --ignore-scripts --no-save --package-lock=false @earendil-works/pi-coding-agent@${{ matrix.pi }} @earendil-works/pi-tui@${{ matrix.pi }}
+      - run: node --test "test/*.test.mjs"
+      - if: runner.os != 'Windows'
+        working-directory: packages/pi/projects/durable
+        run: |
+          npm ci --ignore-scripts
+          npm test
+      - run: node test/coordinator-resume-smoke.mjs node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js
+      - run: node test/package-smoke.mjs node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js
+
   agent-review:
     runs-on: ubuntu-latest
     steps:

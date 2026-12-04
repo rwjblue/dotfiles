@@ -1,0 +1,17 @@
+{
+  "name": "pi-projects",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local project inbox for Pi coding-agent sessions",
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "bin": { "pi-projects": "./board.mjs" },
+  "files": ["projects.ts", "project-screen.ts", "project-board-view.ts", "tui-parts.ts", "coordinator.ts", "dispatch-ui.ts", "rex-home.mjs", "board.mjs", "board-view.mjs", "dashboard-server.mjs", "dashboard/", "library.mjs", "library-pane.mjs", "registry.mjs", "work.mjs", "durable-protocol.mjs", "durable-registry.mjs", "durable/host.mjs", "durable/client.mjs", "durable/worker.mjs", "durable/review.mjs", "durable/package.json", "durable/package-lock.json", "durable/README.md", "completions.mjs", "completion-review.ts", "inbox.mjs", "inbox-view.mjs", "handoffs.mjs", "handoffs-ui.ts", "rex.mjs", "resume.mjs", "guides/"],
+  "scripts": { "test": "node --test \"*.test.mjs\"" },
+  "pi": { "extensions": ["./projects.ts"] },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=1.7.0",
+    "@earendil-works/pi-tui": ">=1.7.0",
+    "typebox": "*"
+  }
+}
