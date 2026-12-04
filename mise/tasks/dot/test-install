@@ -57,6 +57,9 @@ cat >"$SHARED_BINUTILS_PATH/target/debug/setup-local-dotfiles" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ -f "$HOME/.zshrc.local" ]]
+if [[ -n "${PI_LOCAL_DEFAULTS_FIXTURE:-}" ]]; then
+  ln -s "$PI_LOCAL_DEFAULTS_FIXTURE" "$MISE_PROJECT_ROOT/packages/pi/agent/settings.local.json"
+fi
 EOF
 chmod +x "$fixture/bin/mise" "$SHARED_BINUTILS_PATH/target/debug/setup-local-dotfiles"
 
@@ -92,9 +95,28 @@ printf 'config to preserve\n' >"$HOME/.config/wezterm/retained.txt"
 printf 'local override\n' >"$HOME/.zshrc.local"
 jq '.theme = "light"' "$pi_source/settings.defaults.json" >"$fixture/pi-defaults.json"
 mv "$fixture/pi-defaults.json" "$pi_source/settings.defaults.json"
-XDG_CONFIG_HOME="$fixture/config" FORCE=true bash "$root/mise/tasks/dot/install"
+private_defaults="$fixture/pi-private-settings.json"
+printf '%s\n' '{"defaultProvider":"work-gateway","defaultModel":"work-model","compaction":{"enabled":false}}' >"$private_defaults"
+printf '%s\n' '{"providers":{"example":{}}}' >"$pi_home/models.json"
+PI_LOCAL_DEFAULTS_FIXTURE="$private_defaults" XDG_CONFIG_HOME="$fixture/config" FORCE=true bash "$root/mise/tasks/dot/install"
 
-jq -e '.theme == "light" and .deviceId == "local-id" and .compaction.keepRecentTokens == 1234' "$pi_home/settings.json" >/dev/null
+[[ -L "$pi_source/settings.local.json" ]]
+jq -e '.theme == "light" and .deviceId == "local-id" and
+  .compaction == {enabled: false, keepRecentTokens: 1234} and
+  .defaultProvider == "work-gateway" and .defaultModel == "work-model"' "$pi_home/settings.json" >/dev/null
+cmp "$pi_home/models.json" <(printf '%s\n' '{"providers":{"example":{}}}')
+cp "$pi_home/settings.json" "$fixture/settings-merged.json"
+mise run pi:settings
+cmp "$pi_home/settings.json" "$fixture/settings-merged.json"
+printf '%s\n' '[]' >"$private_defaults"
+if mise run pi:settings >/dev/null 2>&1; then
+  printf 'Expected invalid local Pi defaults to fail.\n' >&2
+  exit 1
+fi
+cmp "$pi_home/settings.json" "$fixture/settings-merged.json"
+rm "$pi_source/settings.local.json"
+mise run pi:settings
+jq -e '.defaultProvider == "openai" and .defaultModel == "gpt-6.2-sol"' "$pi_home/settings.json" >/dev/null
 [[ -L "$HOME/.config/wezterm" && -d "$HOME/.config/wezterm" ]]
 [[ "$(readlink "$fixture/config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
 [[ -f "$fixture/config/rex/init.lua" ]]

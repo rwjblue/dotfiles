@@ -6,6 +6,7 @@ dir="$HOME/.pi/agent"
 settings="$dir/settings.json"
 legacy_target="$MISE_PROJECT_ROOT/packages/pi/agent/settings.json"
 defaults="$MISE_PROJECT_ROOT/packages/pi/agent/settings.defaults.json"
+local_defaults="$MISE_PROJECT_ROOT/packages/pi/agent/settings.local.json"
 
 if ! command -v jq >/dev/null; then
   printf 'jq is required to apply Pi settings.\n' >&2
@@ -26,15 +27,24 @@ elif [[ -e "$settings" ]]; then
   exit 1
 fi
 
+local_args=(--argjson overrides '[{}]')
+if [[ -f "$local_defaults" ]]; then
+  local_args=(--slurpfile overrides "$local_defaults")
+elif [[ -e "$local_defaults" ]]; then
+  printf 'Expected a file at %s\n' "$local_defaults" >&2
+  exit 1
+fi
+
 mkdir -p "$dir"
 tmp="$(mktemp "$dir/.settings.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 
-# Merge object keys recursively; repo values win and arrays are replaced, not appended.
-jq -es --slurpfile defaults "$defaults" '
-  if length == 1 and ($defaults | length) == 1 and
-     (.[0] | type) == "object" and ($defaults[0] | type) == "object" then
-    .[0] * $defaults[0]
+# Keep unmanaged keys, then apply shared defaults and private overrides in order.
+# Merge objects recursively; arrays are replaced, not appended.
+jq -es --slurpfile defaults "$defaults" "${local_args[@]}" '
+  def single_object: length == 1 and (.[0] | type) == "object";
+  if single_object and ($defaults | single_object) and ($overrides | single_object) then
+    .[0] * $defaults[0] * $overrides[0]
   else
     error("expected one JSON object in each Pi settings input")
   end
