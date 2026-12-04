@@ -1,4 +1,5 @@
 local home_session_label = "Agent Home"
+local agents = { pi = "Pi", codex = "Codex", claude = "Claude Code" }
 
 local function terminal(cwd, command)
   return rex.layout.block{
@@ -32,13 +33,17 @@ rex.action{
   name = "new_pi_task",
   title = "New Pi Task…",
   description = "Start a named Pi conversation in the Agent Home session.",
-  args = { title = "string?" },
+  args = { title = "string?", agent = "string?", cwd = "string?" },
   run = function(ctx, args)
+    local agent = args.agent or "pi"
+    local agent_label = agents[agent]
+    if not agent_label then error("Choose pi, codex, or claude.", 0) end
+
     local title = args.title
     if title == nil then
       local reason, detail
       title, reason, detail = rex.ui.input{
-        title = "New Pi task",
+        title = "New " .. agent_label .. " task",
         placeholder = "MST keyer, K4 bench, …",
         confirm = "Start task",
       }
@@ -52,13 +57,25 @@ rex.action{
       error("Enter a task title on one line.", 0)
     end
 
-    local cwd = assert(os.getenv("HOME"), "HOME is not set") .. "/src/agent-home"
-    -- Rex otherwise silently falls back to the user's home directory.
-    local instructions = io.open(cwd .. "/AGENTS.md", "r")
-    if not instructions then error("Agent Home not found at " .. cwd, 0) end
+    local home = assert(os.getenv("HOME"), "HOME is not set") .. "/src/agent-home"
+    local instructions = io.open(home .. "/AGENTS.md", "r")
+    if not instructions then error("Agent Home not found at " .. home, 0) end
     instructions:close()
 
-    local session_id = agent_home_session(cwd)
+    local cwd = args.cwd or home
+    if args.cwd then
+      -- Rex otherwise silently falls back to the user's home directory.
+      local directory = cwd:sub(1, 1) == "/" and io.open(cwd .. "/.", "r")
+      if not directory then error("Working directory is not an accessible absolute path: " .. cwd, 0) end
+      directory:close()
+    end
+
+    local command = { agent }
+    if agent == "pi" or agent == "claude" then
+      command = { agent, "--name", title }
+    end
+
+    local session_id = agent_home_session(home)
     local switching_sessions = ctx.session_id ~= session_id
     if switching_sessions then
       assert(rex.call("session.attach", { session_id = session_id }))
@@ -66,7 +83,7 @@ rex.action{
     local window = assert(rex.session.new_window{
       session_id = session_id,
       window_label = title,
-      layout = terminal(cwd, { "pi", "--name", title }),
+      layout = terminal(cwd, command),
     })
     if switching_sessions and ctx.client_id and (ctx.origin == "palette" or ctx.origin == "key") then
       rex.client.queue("session.select", { session_id = session_id, window_id = window.window_id })

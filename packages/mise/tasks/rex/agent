@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Open an agent task in Rex, defaulting to Pi in Agent Home"
+#MISE dir="{{cwd}}"
+#MISE raw=true
+#USAGE arg "[title]" help="Task title (prompt in Rex if omitted)"
+#USAGE flag "--agent <agent>" default="pi" help="Agent to launch" {
+#USAGE   choices "pi" "codex" "claude"
+#USAGE }
+#USAGE flag "--cwd <directory>" help="Working directory (default: ~/src/agent-home)"
+
+set -euo pipefail
+unset CDPATH
+
+args=("agent=${usage_agent:-pi}")
+if [[ -n "${usage_cwd:-}" ]]; then
+  cwd=$(cd -- "$usage_cwd" && pwd -P) || exit 1
+  args+=("cwd=$cwd")
+fi
+if [[ -n "${usage_title:-}" ]]; then
+  args+=("title=$usage_title")
+fi
+
+exec rex 'do' new_pi_task "${args[@]}"
