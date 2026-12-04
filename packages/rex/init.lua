@@ -62,7 +62,7 @@ rex.action{
       command = { agent, "--name", title }
     end
 
-    local env = agent == "pi" and not title and { RWJBLUE_PI_REX_AUTO_TITLE = "1" } or nil
+    local env = agent == "pi" and { RWJBLUE_PI_REX_AUTO_TITLE = "1" } or nil
     local session_id = agent_home_session(home)
     local switching_sessions = ctx.session_id ~= session_id
     if switching_sessions then
