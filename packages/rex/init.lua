@@ -1,10 +1,10 @@
 local home_session_label = "Agent Home"
-local agents = { pi = "Pi", codex = "Codex", claude = "Claude Code" }
+local agents = { pi = true, codex = true, claude = true }
 
-local function terminal(cwd, command)
+local function terminal(cwd, command, env)
   return rex.layout.block{
     flavor = "com.superlogical.terminal.shell",
-    options = { cwd = cwd, command = command },
+    options = { cwd = cwd, command = command, env = env },
   }
 end
 
@@ -31,29 +31,16 @@ end
 
 rex.action{
   name = "new_pi_task",
-  title = "New Pi Task…",
-  description = "Start a named Pi conversation in the Agent Home session.",
+  title = "New Pi Task",
+  description = "Start a Pi conversation in the Agent Home session.",
   args = { title = "string?", agent = "string?", cwd = "string?" },
   run = function(ctx, args)
     local agent = args.agent or "pi"
-    local agent_label = agents[agent]
-    if not agent_label then error("Choose pi, codex, or claude.", 0) end
+    if not agents[agent] then error("Choose pi, codex, or claude.", 0) end
 
-    local title = args.title
-    if title == nil then
-      local reason, detail
-      title, reason, detail = rex.ui.input{
-        title = "New " .. agent_label .. " task",
-        placeholder = "MST keyer, K4 bench, …",
-        confirm = "Start task",
-      }
-      if title == nil then
-        if reason == "cancelled" then return end
-        error("Could not ask for a task title: " .. (detail or reason), 0)
-      end
-    end
-    title = title:match("^%s*(.-)%s*$")
-    if title == "" or title:find("%c") then
+    local title = args.title and args.title:match("^%s*(.-)%s*$")
+    if title == "" then title = nil end
+    if title and title:find("%c") then
       error("Enter a task title on one line.", 0)
     end
 
@@ -71,10 +58,11 @@ rex.action{
     end
 
     local command = { agent }
-    if agent == "pi" or agent == "claude" then
+    if title and (agent == "pi" or agent == "claude") then
       command = { agent, "--name", title }
     end
 
+    local env = agent == "pi" and not title and { RWJBLUE_PI_REX_AUTO_TITLE = "1" } or nil
     local session_id = agent_home_session(home)
     local switching_sessions = ctx.session_id ~= session_id
     if switching_sessions then
@@ -83,7 +71,7 @@ rex.action{
     local window = assert(rex.session.new_window{
       session_id = session_id,
       window_label = title,
-      layout = terminal(cwd, command),
+      layout = terminal(cwd, command, env),
     })
     if switching_sessions and ctx.client_id and (ctx.origin == "palette" or ctx.origin == "key") then
       rex.client.queue("session.select", { session_id = session_id, window_id = window.window_id })

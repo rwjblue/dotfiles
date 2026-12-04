@@ -2,7 +2,7 @@
 #MISE description="Open an agent task in Rex, defaulting to Pi in Agent Home"
 #MISE dir="{{cwd}}"
 #MISE raw=true
-#USAGE arg "[title]" help="Task title (prompt in Rex if omitted)"
+#USAGE arg "[title]" help="Explicit task title (optional; Pi can name the session automatically)"
 #USAGE flag "--agent <agent>" default="pi" help="Agent to launch" {
 #USAGE   choices "pi" "codex" "claude"
 #USAGE }
