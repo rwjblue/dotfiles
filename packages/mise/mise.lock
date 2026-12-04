@@ -411,6 +411,38 @@ url = "https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-window
 url_api = "https://api.github.com/repos/sigstore/cosign/releases/assets/793284125"
 provenance = "cosign"
 
+[[tools."github:DeepanshuMishraa/leaf"]]
+version = "0.20.3"
+backend = "github:DeepanshuMishraa/leaf"
+specifiers = ["0.20.3"]
+
+[tools."github:DeepanshuMishraa/leaf".options]
+matching_regex = "^leaf-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)[.]tar[.]gz$"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-arm64"]
+checksum = "sha256:13604818d3cbb49825c0a4cf82ef0572845384e938f77df17b902f0b30e3d600"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558140"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-x64"]
+checksum = "sha256:c6aca37334cad5692268ac68aaf141d0c672479ce9d8753246c96ffef2468d79"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558195"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.macos-arm64"]
+checksum = "sha256:8743a9b96c3978c44b2afa2763fbbe7c1399cb5be1c79e999567e1191ea96ed6"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558144"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.macos-x64"]
+checksum = "sha256:786adef79dd729ac025e7f8b1655e4ed29fe227bd9bf2021ecb9b0c8c38372cd"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558163"
+
 [[tools."github:rtk-ai/rtk"]]
 version = "1.3.0"
 backend = "github:rtk-ai/rtk"

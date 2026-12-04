@@ -1,0 +1,13 @@
+{
+  "name": "pi-projects-durable-probe",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test probe.test.mjs" },
+  "dependencies": {
+    "@earendil-works/chord": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-durable": "1.8.0",
+    "@earendil-works/pi-schema": "1.8.0"
+  },
+  "overrides": { "@stablelib/ed25519": "2.1.1" }
+}

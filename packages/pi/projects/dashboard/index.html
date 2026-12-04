@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Pi Projects · Dashboard</title>
+  <link rel="stylesheet" href="/board.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="symbol" aria-hidden="true">π</span> Pi Projects</div>
+      <span id="connection" class="connection" role="status">Connecting</span>
+    </header>
+    <div class="intro">
+      <p class="eyebrow">WORKSPACE</p>
+      <h1>Project dashboard</h1>
+      <p>Decisions to make, work in motion, and results worth keeping.</p>
+    </div>
+    <div id="tabs" class="tabs" role="tablist" aria-label="Dashboard views">
+      <button id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview">Overview</button>
+      <button id="tab-tasks" type="button" role="tab" aria-selected="false" aria-controls="panel-tasks" tabindex="-1">Tasks</button>
+      <button id="tab-library" type="button" role="tab" aria-selected="false" aria-controls="panel-library" tabindex="-1">Library</button>
+    </div>
+    <p id="warning" class="warning" role="status" hidden></p>
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div id="view">
+        <div class="toolbar">
+          <label for="scope">Project</label>
+          <select id="scope"><option value="">Active projects</option></select>
+          <label for="search" id="search-label" class="visually-hidden">Search chats</label>
+          <input id="search" type="search" aria-keyshortcuts="/" placeholder="Search chats, notes, or checkouts">
+          <span class="shortcut" aria-hidden="true"><kbd>/</kbd> Search</span>
+          <span id="matches" class="matches" role="status"></span>
+          <button id="reset" class="reset" type="button" hidden>Clear filters</button>
+        </div>
+        <div id="overview" class="overview" hidden></div>
+        <h2 id="list-title" class="list-title" tabindex="-1">Chat inbox</h2>
+        <div id="summary" class="summary" role="group" aria-label="Filter chats by status" hidden></div>
+        <div class="workspace">
+          <div id="inbox" class="inbox" tabindex="-1"><p class="empty">Reading the local registry…</p></div>
+          <aside id="detail" class="detail" aria-label="Details">
+            <p class="empty">Select a chat to read the report.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden></section>
+    <section id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden></section>
+    <footer>Live from your local Pi registry. No model calls.
+      Open chats, delegate, and park panes from <code>/projects</code> in Pi.</footer>
+  </main>
+</body>
+</html>
