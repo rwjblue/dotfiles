@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@mermaid-js/mermaid-cli": "11.17.1"
+    "@openai/codex": "0.173.0"
   }
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+# rtk-hook-version: 4
 # RTK Claude Code hook — rewrites Bash commands through RTK for token savings.
-# Requires: rtk >= 0.23.0, jq
+# Requires: rtk >= 0.25.0, jq
 #
 # RTK returns rewrites on exit 0 or 3. Claude Code decides whether to run them.
 

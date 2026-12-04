@@ -14,4 +14,4 @@ agent-browser skills get core
 
 Use the core guide's reference list to load details for the task. For example, load the command reference with `agent-browser skills get core --ref commands`. Run `agent-browser skills list` to discover specialized workflows. The CLI serves instructions that match its installed version.
 
-[Upstream agent-browser skill documentation](https://github.com/vercel-labs/agent-browser/blob/v0.43.0/README.md#for-ai-agents)
+[Upstream agent-browser skill documentation](https://agent-browser.dev/skills)

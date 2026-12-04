@@ -43,7 +43,7 @@ function resolveRepository(): { root: string; exclude: string } {
 }
 
 const repository = track ? undefined : resolveRepository();
-const args = ["init"];
+const args = ["init", "--scope", "project"];
 if (tools) args.push("--tools", tools);
 if (force) args.push("--force");
 if (profile) args.push("--profile", profile);
@@ -57,7 +57,8 @@ if (!repository) {
 const excludePatterns = [
   "/openspec",
   "/.agents/skills/.openspec-target",
-  "/.*/skills/openspec-*/",
+  "/.*/skills/openspec",
+  "/.*/skills/openspec-*",
   "/.*/commands/opsx/",
   "/.*/commands/opsx-*.md",
   "/.*/command/opsx-*.md",
