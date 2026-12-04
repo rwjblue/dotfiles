@@ -3,6 +3,7 @@
 set -euo pipefail
 
 root="$MISE_PROJECT_ROOT"
+jq_path="$(command -v jq)"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 
@@ -14,8 +15,14 @@ export XDG_STATE_HOME="$fixture/state"
 export PATH="$fixture/bin:/usr/bin:/bin"
 unset MISE_GLOBAL_CONFIG_FILE FORCE XDG_CONFIG_HOME
 
-mkdir -p "$HOME/.config" "$MISE_PROJECT_ROOT" "$fixture/bin" "$SHARED_BINUTILS_PATH/target/debug"
-ln -s "$root/packages" "$MISE_PROJECT_ROOT/packages"
+mkdir -p "$HOME/.config" "$MISE_PROJECT_ROOT/packages/pi" "$fixture/bin" "$SHARED_BINUTILS_PATH/target/debug"
+for package in "$root/packages/"*; do
+  [[ "${package##*/}" == pi ]] || ln -s "$package" "$MISE_PROJECT_ROOT/packages/"
+done
+pi_source="$MISE_PROJECT_ROOT/packages/pi/agent"
+mkdir "$pi_source"
+cp -R "$root/packages/pi/agent/"{settings.defaults.json,extensions,prompts,themes} "$pi_source/"
+ln -s "$jq_path" "$fixture/bin/jq"
 ln -s "$root/mise" "$MISE_PROJECT_ROOT/mise"
 
 cat >"$fixture/bin/mise" <<'EOF'
@@ -32,6 +39,9 @@ case "$*" in
     for package in zsh fish starship; do
       cp -R "$MISE_PROJECT_ROOT/packages/$package" "$MISE_PROJECT_ROOT/packages-dist/"
     done
+    ;;
+  'run pi:settings')
+    bash "$MISE_PROJECT_ROOT/mise/tasks/pi/settings"
     ;;
   'run cursor:skills-sync' | 'run cursor:skills-sync-agent')
     [[ -f "$HOME/.zshrc" ]]
@@ -57,6 +67,10 @@ mkdir "$HOME/custom-nvim"
 ln -s ../custom-nvim "$HOME/.config/nvim"
 ln -s "$MISE_PROJECT_ROOT/packages/starship/" "$HOME/.config/starship"
 ln -s missing-zshrc "$HOME/.zshrc"
+pi_home="$HOME/.pi/agent"
+mkdir -p "$pi_home"
+printf '%s\n' '{"theme":"light","deviceId":"local-id","compaction":{"enabled":false,"keepRecentTokens":1234}}' >"$pi_source/settings.json"
+ln -s "$pi_source/settings.json" "$pi_home/settings.json"
 bash "$root/mise/tasks/dot/install"
 
 [[ "$(readlink "$HOME/.config/nvim")" == ../custom-nvim ]]
@@ -65,16 +79,47 @@ bash "$root/mise/tasks/dot/install"
 [[ -f "$HOME/.config/rex/init.lua" ]]
 [[ -L "$HOME/.zshrc" && -f "$HOME/.zshrc" ]]
 [[ -f "$HOME/.zshrc.local" && -f "$MISE_CONFIG_DIR/mise.lock" ]]
+for resource in extensions prompts themes; do
+  [[ -L "$pi_home/$resource" && -f "$pi_home/$resource/.gitkeep" ]]
+done
+[[ ! -L "$pi_home/settings.json" ]]
+jq -e '.theme == "dark" and .deviceId == "local-id" and .compaction == {enabled: true, keepRecentTokens: 1234}' "$pi_home/settings.json" >/dev/null
+jq -e '.theme == "light"' "$pi_source/settings.json" >/dev/null
 
 unlink "$HOME/.config/wezterm"
 mkdir "$HOME/.config/wezterm"
 printf 'config to preserve\n' >"$HOME/.config/wezterm/retained.txt"
 printf 'local override\n' >"$HOME/.zshrc.local"
+jq '.theme = "light"' "$pi_source/settings.defaults.json" >"$fixture/pi-defaults.json"
+mv "$fixture/pi-defaults.json" "$pi_source/settings.defaults.json"
 XDG_CONFIG_HOME="$fixture/config" FORCE=true bash "$root/mise/tasks/dot/install"
 
+jq -e '.theme == "light" and .deviceId == "local-id" and .compaction.keepRecentTokens == 1234' "$pi_home/settings.json" >/dev/null
 [[ -L "$HOME/.config/wezterm" && -d "$HOME/.config/wezterm" ]]
 [[ "$(readlink "$fixture/config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
 [[ -f "$fixture/config/rex/init.lua" ]]
 [[ "$(cat "$XDG_STATE_HOME"/dotfiles/backups/*/.config/wezterm/retained.txt)" == 'config to preserve' ]]
 [[ "$(cat "$HOME/.zshrc.local")" == 'local override' ]]
+# Fresh install and upgrade with an already-dangling legacy link.
+rm "$pi_home/settings.json" "$pi_source/settings.json"
+mise run pi:settings
+cmp "$pi_source/settings.defaults.json" "$pi_home/settings.json"
+rm "$pi_home/settings.json"
+ln -s "$pi_source/settings.json" "$pi_home/settings.json"
+mise run pi:settings
+[[ ! -L "$pi_home/settings.json" ]]
+cmp "$pi_source/settings.defaults.json" "$pi_home/settings.json"
+
+# Refuse to replace malformed settings or migrate links we did not install.
+printf '%s\n' 'not valid JSON' >"$pi_home/settings.json"
+if mise run pi:settings >/dev/null 2>&1; then
+  printf 'Expected malformed Pi settings to fail.\n' >&2
+  exit 1
+fi
+cmp "$pi_home/settings.json" <(printf '%s\n' 'not valid JSON')
+rm "$pi_home/settings.json"
+ln -s "$fixture/custom-settings.json" "$pi_home/settings.json"
+mise run pi:settings
+[[ "$(readlink "$pi_home/settings.json")" == "$fixture/custom-settings.json" ]]
+
 printf 'Install checks passed.\n'

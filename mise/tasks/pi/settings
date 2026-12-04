@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#MISE description="Apply shared Pi defaults without overwriting local state"
+set -euo pipefail
+
+dir="$HOME/.pi/agent"
+settings="$dir/settings.json"
+legacy_target="$MISE_PROJECT_ROOT/packages/pi/agent/settings.json"
+defaults="$MISE_PROJECT_ROOT/packages/pi/agent/settings.defaults.json"
+
+if ! command -v jq >/dev/null; then
+  printf 'jq is required to apply Pi settings.\n' >&2
+  exit 1
+fi
+
+# Migrate only our old link. It may already be dangling after a checkout update.
+if [[ -L "$settings" && "$(readlink "$settings")" != "$legacy_target" ]]; then
+  printf 'Leaving Pi settings symlink unchanged: %s\n' "$settings" >&2
+  exit 0
+fi
+
+input=-
+if [[ -f "$settings" ]]; then
+  input="$settings"
+elif [[ -e "$settings" ]]; then
+  printf 'Expected a file at %s\n' "$settings" >&2
+  exit 1
+fi
+
+mkdir -p "$dir"
+tmp="$(mktemp "$dir/.settings.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
+# Merge object keys recursively; repo values win and arrays are replaced, not appended.
+jq -es --slurpfile defaults "$defaults" '
+  if length == 1 and ($defaults | length) == 1 and
+     (.[0] | type) == "object" and ($defaults[0] | type) == "object" then
+    .[0] * $defaults[0]
+  else
+    error("expected one JSON object in each Pi settings input")
+  end
+' "$input" >"$tmp" <<< '{}'
+
+if [[ -L "$settings" ]] || ! cmp -s "$tmp" "$settings"; then
+  mv -f "$tmp" "$settings"
+  printf 'Updated %s\n' "$settings"
+fi

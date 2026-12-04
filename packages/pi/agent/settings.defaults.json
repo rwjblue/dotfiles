@@ -3,7 +3,9 @@
   "compaction": {
     "enabled": true
   },
-  "skills": ["~/.agents/skills"],
+  "skills": [
+    "~/.agents/skills"
+  ],
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "xhigh"

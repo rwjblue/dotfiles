@@ -6,7 +6,7 @@
 ./install
 ```
 
-Start with Git and curl available on `PATH`. On macOS, setup installs Homebrew and the packages in `Brewfile`. On Linux, install a C toolchain, Make, pkg-config, Neovim, the Tree-sitter CLI, unzip, Zsh, zoxide, and Atuin through your distribution or their upstream packages before running the installer. The installer checks for these commands before installing the remaining tools.
+Start with Git and curl available on `PATH`. On macOS, setup installs Homebrew and the packages in `Brewfile`. On Linux, install a C toolchain, Make, pkg-config, jq, Neovim, the Tree-sitter CLI, unzip, Zsh, zoxide, and Atuin through your distribution or their upstream packages before running the installer. The installer checks for these commands before installing the remaining tools.
 
 To force a re-install (replacing existing links):
 
@@ -34,6 +34,17 @@ mise run agent-review:test    # Run agent-review.nvim tests headless
 ```
 
 Use `brew update` directly to refresh Homebrew's package metadata. Use the Brewfile preview to decide which installed packages belong in the shared manifest.
+
+### Pi configuration
+
+`mise run dot:install` links Pi's shared instructions and the
+`extensions/`, `prompts/`, and `themes/` directories into `~/.pi/agent/`.
+Add those resources under `packages/pi/agent/`.
+
+Edit `packages/pi/agent/settings.defaults.json` for shared preferences, then
+run `mise run pi:settings` on each machine. It merges the checked-in keys into
+the local `~/.pi/agent/settings.json`: shared keys win, while other settings
+and Pi's generated state stay local. Credentials and sessions are not synced.
 
 ### JJ Workflows plugin
 

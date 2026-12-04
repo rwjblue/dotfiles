@@ -9,7 +9,7 @@ use_install_mise_config
 
 if [[ "$OSTYPE" == linux* ]]; then
   missing=()
-  for tool in atuin cc curl git make nvim pkg-config tree-sitter unzip zoxide zsh; do
+  for tool in atuin cc curl git jq make nvim pkg-config tree-sitter unzip zoxide zsh; do
     if ! command -v "$tool" >/dev/null; then
       missing+=("$tool")
     fi
