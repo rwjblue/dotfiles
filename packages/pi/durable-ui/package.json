@@ -1,7 +1,14 @@
 {
   "name": "@rwjblue/pi-durable-ui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Attach-only terminal UI for Pi Durable conversations",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rwjblue/dotfiles.git",
+    "directory": "packages/pi/durable-ui"
+  },
+  "publishConfig": { "access": "public" },
   "type": "module",
   "exports": "./index.mjs",
   "bin": { "pi-durable-ui-self-test": "./self-test.mjs" },
