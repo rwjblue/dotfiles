@@ -62,6 +62,19 @@ jobs:
           )
           npm exec --yes --package="@fission-ai/openspec@$version" -- openspec validate --specs
 
+  durable-ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/pi/durable-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - run: npm test
+
   mise-lock:
     runs-on: ubuntu-latest
     steps:

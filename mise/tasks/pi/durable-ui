@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Try the Durable chat UI with your Pi connection, or use --offline"
+#MISE dir="{{cwd}}"
+#MISE raw=true
+#MISE raw_args=true
+set -euo pipefail
+
+package="$MISE_PROJECT_ROOT/packages/pi/durable-ui"
+if [[ ! -f "$package/node_modules/@earendil-works/pi-durable/package.json" ]]; then
+  npm --prefix "$package" install --ignore-scripts --no-package-lock --include=optional --no-audit --no-fund
+fi
+exec node "$package/self-test.mjs" "$@"
