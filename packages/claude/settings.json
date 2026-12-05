@@ -29,7 +29,19 @@
         ]
       }
     ],
-    "SessionEnd": []
+    "SessionEnd": [],
+    "PermissionRequest": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "leaf hook claude # leaf-margin",
+            "timeout": 86400
+          }
+        ]
+      }
+    ]
   },
   "statusLine": {
     "type": "command",
