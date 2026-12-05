@@ -1,4 +1,4 @@
-# Pi Durable UI (prototype)
+# Pi Durable UI
 
 A reusable Node.js terminal UI for attaching to a Durable conversation. Bring
 your own adapter for history, progress, and explicit user actions. The library
@@ -8,18 +8,17 @@ library does not construct an `AgentSession` or run a model turn itself.
 
 ## Run the self-test
 
-Requires Node.js 22.19 or later. From the repository root:
+Requires Node.js 22.19 or later. Try it without using your Pi profile or
+calling a model provider:
 
 ```sh
-mise run pi:durable-ui            # Use your normal Pi connection
-mise run pi:durable-ui --offline  # Use scripted faux models, with no network
+npm exec --package=@rwjblue/pi-durable-ui -- pi-durable-ui-self-test --offline
 ```
 
-The task installs the package's dependencies on first use. To launch directly
-without Mise, install them with `npm install --ignore-scripts --no-package-lock`
-in `packages/pi/durable-ui`, then run `node /path/to/packages/pi/durable-ui/self-test.mjs`
-from the directory you want to work in. Both launchers accept `--help` and
-`--model <provider/model[:thinking]>`.
+The `--` separates npm's options from the demo command. Omit the trailing
+`--offline` to use your normal Pi connection. The demo also accepts `--help`
+and `--model <provider/model[:thinking]>`. From a checkout of this repository,
+use `mise run pi:durable-ui --offline` to run the local source instead.
 
 **Connected mode** reads Pi's normal profile (or `PI_CODING_AGENT_DIR`). It
 uses Pi's provider and auth runtime, including `models.json`, saved logins,
@@ -70,12 +69,14 @@ settings, review, admission, and compaction tests.
 
 ## Install or embed the package
 
-This is an unpublished npm library, not a Pi extension loaded with `pi install`.
-Run `npm pack ./packages/pi/durable-ui` from the repository root, then install
-the resulting `rwjblue-pi-durable-ui-0.0.0.tgz` in a different project with
-`npm install /path/to/tarball`. Run `npx --no-install pi-durable-ui-self-test`
-there for connected mode, or add `--offline` for the scripted fixture. To embed
-just the UI, install with `--omit=optional` and run your adapter in a terminal:
+Install it as a Node.js library, not a Pi extension:
+
+```sh
+npm install @rwjblue/pi-durable-ui
+```
+
+If you're only embedding the UI, you can add `--omit=optional` to skip the
+demo's dependencies. Run your adapter in a terminal:
 
 ```js
 import { runDurableChat } from "@rwjblue/pi-durable-ui";
@@ -168,3 +169,7 @@ or extension UI. The connected fixture borrows Pi's launch settings, not its
 settings screens or interactive extension hooks. The pane cannot withdraw
 queued messages or interrupt a run. If full stock Pi behavior is required,
 use native workers rather than assuming Durable can reproduce it.
+
+## License
+
+[MIT](LICENSE)
