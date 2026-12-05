@@ -17,6 +17,14 @@
   and debugging. If a hook would rewrite the command, use
   `rtk bypass <command>`.
 
+## Plan review in Pi
+
+- When I ask for a plan to review before implementation, use the `leaf-plan`
+  skill to open it in Leaf instead of pasting the full plan into chat. Wait for
+  my approval before implementing.
+- If Leaf can't open a review pane, or I ask for the plan in chat, show it in
+  chat instead and wait for my approval there.
+
 ## Email
 
 - When I ask you to write an email, reply, forward, or follow up, use the
