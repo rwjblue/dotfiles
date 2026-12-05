@@ -36,7 +36,7 @@
 - Task names use a `namespace:verb` pattern (e.g., `nvim:update`); defined by directory structure under `mise/tasks/`.
 
 ## Testing Guidelines
-- CI (`.github/workflows/ci.yml`) runs shellcheck at warning severity, `skills:check`, cargo fmt/clippy/test for `packages/binutils`, and `agent-review:test`.
+- CI (`.github/workflows/ci.yml`) runs shellcheck at warning severity, `skills:check`, cargo fmt/clippy/test for `packages/binutils`, `agent-review:test`, and the offline tests for `packages/pi/durable-ui`.
 - Beyond that, validate changes by running the relevant task or script.
 
 ## Commit & Pull Request Guidelines
