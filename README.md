@@ -46,6 +46,18 @@ run `mise run pi:settings` on each machine. It merges the checked-in keys into
 the local `~/.pi/agent/settings.json`: shared keys win, while other settings
 and Pi's generated state stay local. Credentials and sessions are not synced.
 
+In Rex, type `/btw` to open or focus a floating Pi side chat. It starts with
+a copy of the current conversation (through the last completed turn if Pi
+is busy) and offers only the `read`, `grep`, `find`, and `ls` model tools.
+`/btw <question>` sends the first question in a new side chat, or adds it
+to the composer of an existing one without submitting it. Use Rex’s
+**Move Pane to New Tab** action to give the live chat its own tab.
+
+The side chat has its own transcript and never steers the parent turn.
+With `--no-session`, it starts blank and stays unsaved. Outside Rex,
+`/btw <question>` gives a tool-free one-shot answer in a Pi overlay; press
+`q` or Escape to close it. Use `/reload` to pick up the extension in an open chat.
+
 ### JJ Workflows plugin
 
 With Python 3 and the signed-in Codex CLI available, run:
