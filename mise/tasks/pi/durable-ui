@@ -6,4 +6,4 @@
 set -euo pipefail
 
 exec npm exec --yes --ignore-scripts --include=optional \
-  --package=@rwjblue/pi-durable-ui@0.1.0 -- pi-durable-ui-self-test "$@"
+  --package=@rwjblue/pi-durable-ui@0.2.0 -- pi-durable-ui-self-test "$@"
