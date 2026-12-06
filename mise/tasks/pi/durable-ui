@@ -5,8 +5,5 @@
 #MISE raw_args=true
 set -euo pipefail
 
-package="$MISE_PROJECT_ROOT/packages/pi/durable-ui"
-if [[ ! -f "$package/node_modules/@earendil-works/pi-durable/package.json" ]]; then
-  npm --prefix "$package" install --ignore-scripts --no-package-lock --include=optional --no-audit --no-fund
-fi
-exec node "$package/self-test.mjs" "$@"
+exec npm exec --yes --ignore-scripts --include=optional \
+  --package=@rwjblue/pi-durable-ui@0.1.0 -- pi-durable-ui-self-test "$@"
