@@ -1,10 +1,10 @@
 local home_session_label = "Agent Home"
 local agents = { pi = true, codex = true, claude = true }
 
-local function terminal(cwd, command, env)
+local function terminal(cwd, command)
   return rex.layout.block{
     flavor = "com.superlogical.terminal.shell",
-    options = { cwd = cwd, command = command, env = env },
+    options = { cwd = cwd, command = command },
   }
 end
 
@@ -62,7 +62,6 @@ rex.action{
       command = { agent, "--name", title }
     end
 
-    local env = agent == "pi" and { RWJBLUE_PI_REX_AUTO_TITLE = "1" } or nil
     local session_id = agent_home_session(home)
     local switching_sessions = ctx.session_id ~= session_id
     if switching_sessions then
@@ -71,7 +70,7 @@ rex.action{
     local window = assert(rex.session.new_window{
       session_id = session_id,
       window_label = title,
-      layout = terminal(cwd, command, env),
+      layout = terminal(cwd, command),
     })
     if switching_sessions and ctx.client_id and (ctx.origin == "palette" or ctx.origin == "key") then
       rex.client.queue("session.select", { session_id = session_id, window_id = window.window_id })

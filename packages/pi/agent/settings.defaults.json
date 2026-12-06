@@ -6,9 +6,7 @@
   "skills": [
     "~/.agents/skills"
   ],
-  "packages": [
-    "npm:@pi-archimedes/session-name@2.16.0"
-  ],
+  "packages": [],
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "xhigh"

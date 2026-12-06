@@ -46,6 +46,14 @@ run `mise run pi:settings` on each machine. It merges the checked-in keys into
 the local `~/.pi/agent/settings.json`: shared keys win, while other settings
 and Pi's generated state stay local. Credentials and sessions are not synced.
 
+Pi names a saved chat after its first exchange. If the topic changes, use
+`/retitle` or `/retitle <focus hint>` to generate a new name from recent
+conversation without adding a chat turn. You can also ask Pi to rename this
+chat in plain English, or set an exact title without a model call with
+`/name <title>`. All three rename the same Pi chat in any terminal. In Rex,
+the chat name also becomes the title of the tab containing that Pi pane,
+regardless of which Rex session it’s in or which tab is focused.
+
 In Rex, type `/btw` to open or focus a floating Pi side chat. It starts with
 a copy of the current conversation (through the last completed turn if Pi
 is busy) and offers only the `read`, `grep`, `find`, and `ls` model tools.
