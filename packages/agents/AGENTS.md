@@ -17,13 +17,11 @@
   and debugging. If a hook would rewrite the command, use
   `rtk bypass <command>`.
 
-## Plan review in Pi
+## Review and approval
 
-- When I ask for a plan to review before implementation, use the `leaf-plan`
-  skill to open it in Leaf instead of pasting the full plan into chat. Wait for
-  my approval before implementing.
-- If Leaf can't open a review pane, or I ask for the plan in chat, show it in
-  chat instead and wait for my approval there.
+- When a workflow needs my review or approval, use `leaf-plan` if I'm in an
+  interactive terminal client. Use chat for other clients, when I ask for it,
+  or if opening Leaf fails. Keep the workflow's existing approval rules.
 
 ## Email
 

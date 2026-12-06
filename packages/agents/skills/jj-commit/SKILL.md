@@ -56,15 +56,25 @@ If there are no changes (empty diff), inform the user there's nothing to commit.
 ### 2. Draft and confirm the message
 
 Load `commit-message` (see above) with the diff context and `$ARGUMENTS`.
-Stop when it returns an approved message.
+Normally, finish the message handoff, including any required confirmation,
+before proceeding to step 3.
+
+If `jj-pr` is preparing a combined review for a new PR, prepare the scoped
+diff context without committing. Draft via the combined-review handoff in
+`commit-message`, unless `jj-pr` is drafting the final squash message from
+the entire PR range instead. Resume at step 3 only when `jj-pr` returns the
+reviewed message for the same scope. Don't redraft it or prompt again.
 
 ### 3. Create the commit
 
 Follow the [commit-shape skill](../commit-shape/SKILL.md) for when
 to amend an open PR's commit. If `@-` is an open PR's commit and the current
 change belongs in that commit, squash it into the parent under the applicable
-commit-shape policy. Keep the same path scope for a scoped change. For a
-separate draft PR, keep its changes outside the existing PR's commit.
+commit-shape policy. Keep the same path scope for a scoped change.
+
+For a separate draft PR, create a new commit; don't amend the existing PR.
+When landing working-copy changes for `jj-pr` Create mode, leave any
+PR-level squash or bookmark changes to that caller.
 
 For a new commit:
 

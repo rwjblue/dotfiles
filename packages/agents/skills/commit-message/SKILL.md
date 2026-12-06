@@ -138,7 +138,13 @@ trunk, so a reader there sees only the final change.
 
 ## 4. Confirm with the user (conditional)
 
-If mode is `confirm`, present the proposed message and ask:
+If `jj-pr` is preparing a combined review for a new PR, return the exact
+proposed message, subject character count, and resolved mode to the caller
+without a separate prompt. The caller presents the message and obtains any
+required approval in that review. Returning a draft doesn't approve it or
+change `confirm` to `auto`.
+
+Otherwise, if mode is `confirm`, present the proposed message and ask:
 
 - **Use this message** -- proceed with the drafted message
 - **Edit message** -- ask for their preferred message

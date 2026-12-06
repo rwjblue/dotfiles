@@ -219,11 +219,14 @@ context in the body:
 
 ## Present and return
 
-Present the draft title and body to the user for approval. Loop on edits until
-they approve.
+If `jj-pr` is preparing a combined review for a new PR, return the exact
+draft title and body without a separate prompt. The caller obtains approval
+for both in that review. Keep the review's framing and any planned
+post-creation actions out of the PR body.
 
-Return the approved title and body to the caller. Do not run `gh pr create`
-or `gh pr edit` from this skill.
+Otherwise, present the draft title and body for approval. Loop on edits until
+the user approves, then return the approved title and body to the caller.
+Do not run `gh pr create` or `gh pr edit` from this skill.
 
 ## Submitting (for the caller)
 

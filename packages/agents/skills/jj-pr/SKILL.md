@@ -39,7 +39,7 @@ Read [pr-description](../pr-description/SKILL.md).
 
 Follow `pr-description` in full for BLUF, dual BLUF, Details, stack section
 format, linkify, length, wrapping, citations, and `--body-file`. This skill
-only covers jj bookmarks, push, and `gh` invocation.
+coordinates approval and handles jj bookmarks, push, and `gh` invocation.
 
 ## Process
 
@@ -199,37 +199,33 @@ If the amendment changed *what* the PR does (not just *how*), load `pr-descripti
 
 ## CREATE Mode (new branch from trunk or stacked base)
 
-### C1. Handle Uncommitted Changes
+### C1. Prepare the proposed PR range
 
-If `@` has changes, load `jj-commit` first. This uses `jj commit` (not `jj describe`) so that `@` becomes empty and the committed change lands at `@-`.
+Start with `trunk()..@-`, or `<stacked-base-bookmark>..@-` for a stacked PR.
+Add only the in-scope changes from `@` that will be committed. If including
+working-copy changes, load `jj-commit` to prepare them without committing.
 Pass through any path scope and commit message approval flags the user set.
+Stop if the proposed range has no changes.
 
-### C1b. Squash to one commit
+Decide the final commit shape before drafting. If the proposed range holds
+multiple commits (including any pending commit) and `commit-shape` calls for
+one, draft a single squash message for the entire proposed range using
+`commit-message` ("Squashing or amending"). Otherwise, draft a message only
+for a new or rewritten commit. Use the combined-review handoff in
+`commit-message` so it doesn't start a separate approval prompt. Don't
+commit, squash, or move a bookmark until the combined review is approved.
 
-The new PR's range is `trunk()..@-`, or `<stacked-base-bookmark>..@-` for a
-stacked PR. Stop before pushing if that range has no changes. If it holds
-multiple commits and `commit-shape` calls for one, squash them before
-creating or moving the bookmark. Use a message for the combined change from
-`commit-message` ("Squashing or amending"):
+### C2. Propose the head bookmark
 
-```bash
-jj squash --from '<base>..@-' --into 'roots(<base>..@-)' -m "$(cat /tmp/commit-msg.txt)"
-```
+If using an existing feature bookmark as the new PR's head, carry that name
+into the combined review. Otherwise, propose a name from the intended
+head commit's subject: use the draft subject if writing one, or read the
+subject at `@-` if using an existing commit.
 
-In a stack being created all at once, run this per PR, bottom-up, with each PR's own range.
+For a stacked PR, leave the stacked base bookmark in place; do not reuse
+it as the head of the follow-up PR.
 
-### C2. Create Bookmark
-
-If using an existing feature bookmark as the new PR's head, confirm that
-head and ensure it points at `@-`. Move it there if needed, then push it with
-`jj git push --remote origin --bookmark "<bookmark-name>"` and continue at C3.
-
-Run `jj log --no-pager -r "@-" -T 'description.first_line()'` to get the commit message at `@-`.
-
-If this is a stacked PR, leave the stacked base bookmark where it is and
-create a new bookmark for the follow-up PR at `@-`.
-
-Generate a branch name:
+For a new bookmark, generate a branch name:
 - Prefix with `rwjblue/`
 - If the commit message has a category prefix, include it as a kebab-case prefix in the branch name:
   - `[Category Name] ...` format: extract the bracketed text
@@ -241,21 +237,16 @@ Generate a branch name:
   - `feat(skills): Add stacked PR support` -> `rwjblue/skills-add-stacked-pr-support`
   - `Add dark mode toggle` -> `rwjblue/add-dark-mode-toggle`
 
-Check that the proposed bookmark name is available locally and on the push
-remote. Present the proposed branch name to the user for confirmation.
+Check that a new bookmark name is available locally and on the push remote.
+Don't ask for branch approval separately or push yet.
 
-Once confirmed, run `jj git push --remote origin --named "<bookmark-name>=@-"`.
+### C3. Draft and review the PR
 
-### C3. Create Pull Request
-
-First, check for a PR template:
-```bash
-cat .github/PULL_REQUEST_TEMPLATE.md 2>/dev/null || cat .github/pull_request_template.md 2>/dev/null || echo "No template found"
-```
-
-Gather information for the PR:
-- If stacked: use `jj log --no-pager -r "<stacked-base-bookmark>..@-" -T 'description ++ "\n---\n"'` and `jj diff --stat -r "<stacked-base-bookmark>..@-"`
-- Otherwise: use `jj log --no-pager -r "trunk()..@-" -T 'description ++ "\n---\n"'` and `jj diff --stat -r "trunk()..@-"`
+Read the target repo's PR template, if any. Gather the commit context
+(`jj log -r "<base>..@-"`) and diff stat
+(`jj diff --stat -r "<base>..@-"`) for the committed part of C1's range.
+Include any in-scope changes from `@`, not unrelated working-copy changes.
+Use the intended final commit message(s) when drafting.
 
 If this is a stacked PR, gather the full stack for the PR body:
 - Run `jj log --no-pager -r "bookmarks() & trunk()..@-" --reversed -T 'bookmarks ++ "\n"'` to find all bookmarks in the stack (bottom-up order, base first)
@@ -277,15 +268,50 @@ Determine stacked PR creation mode:
   - Create the PR in `<target-repo>` against `trunk()` instead
   - Pass fallback context into `pr-description` (depends-on URL if one exists, temporary extra commits, rebase after merge)
 
-Load `pr-description` with the gathered commits, diff stat, template, stack list, and mode. Present its draft (that skill already asks for approval).
-
 For a regular PR or upstream fallback, set `<base-branch>` to the intended
 trunk branch in the target repository. For a true stacked PR, use the
-stacked base bookmark. Check for an existing PR for this head before creating
-a new one, including after an uncertain create result.
+stacked base bookmark. Check for an existing open PR for this head using U1
+before proceeding.
 
-Create the PR with `--body-file` (see `pr-description`). Use a fresh temporary
-body file for this operation.
+Load `pr-description` with the gathered commits, diff stat, template, stack
+list, and mode. Ask it for the draft title and body via its combined-review
+handoff. Present one review with the target repo, head → base, draft
+status, exact new or rewritten commit message (with subject length), and
+exact PR title and body. List any planned post-create verification
+separately from the GitHub body. Use the shared review preference for
+where to present it.
+
+Wait for approval before landing pending changes, pushing, or opening the
+PR. That approval covers the commit message if it needs confirmation, the
+branch, and the PR text; don't ask again for each. If the scope or text
+under review changes, present the revised proposal for approval.
+
+### C3b. Land, push, and open the draft
+
+Recheck that the proposed range and scope are still the ones reviewed.
+Resume `jj-commit` with the same scope and reviewed message if a working-copy
+commit is needed. For a planned squash, use the reviewed final message for
+any intermediate commit; don't ask for approval of a message that won't be
+published. Apply the squash with the reviewed message before creating or
+moving the head bookmark:
+
+```bash
+jj squash --from '<base>..@-' --into 'roots(<base>..@-)' -m "$(cat /tmp/commit-msg.txt)"
+```
+
+Here `<base>` is the local base from C1, not the GitHub base in upstream
+fallback mode. When opening a stack, do this per PR, bottom-up, with each
+PR's own range.
+
+Verify that the final head revision has the reviewed scope and that the
+range is nonempty. For an existing head bookmark, move it to that revision
+if needed, then run `jj git push --remote origin --bookmark "<bookmark-name>"`.
+For a new head, run `jj git push --remote origin --named "<bookmark-name>=<head-revision>"`.
+
+Before creating the PR, check again for an existing PR for this head,
+including after an uncertain create result. Create with the reviewed title
+and body. Use a fresh temporary body file containing only the PR body
+(see `pr-description`).
 
 ```bash
 body_file="$(mktemp)"
