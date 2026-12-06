@@ -6,7 +6,10 @@
   "skills": [
     "~/.agents/skills"
   ],
-  "packages": [],
+  "packages": [
+    "npm:pi-subagents@0.90.0",
+    "npm:pi-web-access@0.48.0"
+  ],
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "xhigh"
