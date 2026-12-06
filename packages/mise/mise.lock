@@ -425,7 +425,31 @@ checksum_source = "mise-versions"
 url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-aarch64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558140"
 
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-arm64-musl"]
+checksum = "sha256:13604818d3cbb49825c0a4cf82ef0572845384e938f77df17b902f0b30e3d600"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558140"
+
 [tools."github:DeepanshuMishraa/leaf"."platforms.linux-x64"]
+checksum = "sha256:c6aca37334cad5692268ac68aaf141d0c672479ce9d8753246c96ffef2468d79"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558195"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-x64-baseline"]
+checksum = "sha256:c6aca37334cad5692268ac68aaf141d0c672479ce9d8753246c96ffef2468d79"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558195"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-x64-musl"]
+checksum = "sha256:c6aca37334cad5692268ac68aaf141d0c672479ce9d8753246c96ffef2468d79"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558195"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:c6aca37334cad5692268ac68aaf141d0c672479ce9d8753246c96ffef2468d79"
 checksum_source = "mise-versions"
 url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
@@ -438,6 +462,12 @@ url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-a
 url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558144"
 
 [tools."github:DeepanshuMishraa/leaf"."platforms.macos-x64"]
+checksum = "sha256:786adef79dd729ac025e7f8b1655e4ed29fe227bd9bf2021ecb9b0c8c38372cd"
+checksum_source = "mise-versions"
+url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/DeepanshuMishraa/leaf/releases/assets/833558163"
+
+[tools."github:DeepanshuMishraa/leaf"."platforms.macos-x64-baseline"]
 checksum = "sha256:786adef79dd729ac025e7f8b1655e4ed29fe227bd9bf2021ecb9b0c8c38372cd"
 checksum_source = "mise-versions"
 url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.20.3/leaf-x86_64-apple-darwin.tar.gz"
