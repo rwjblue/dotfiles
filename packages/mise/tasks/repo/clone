@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # -*- mode: sh; sh-shell: bash; -*-
-#MISE description="Clone/fork a GitHub repo into ~/src/github and initialize jj + zellij"
+#MISE description="Clone/fork a GitHub repo into ~/src/github and initialize jj"
 #MISE raw=true
 #USAGE arg "[owner_repo]" help="GitHub repository in OWNER/REPO format"
-#USAGE flag "--session-name <session_name>" help="Override the zellij session name"
 
 set -euo pipefail
 
@@ -149,56 +148,4 @@ if [[ ${TRACK_STATUS} -ne 0 ]]; then
   fi
 fi
 
-# Compute max session name length from the zellij socket path.
-# Unix socket paths are limited (104 bytes on macOS, 108 on Linux).
-ZELLIJ_VERSION="$(zellij --version | awk '{print $2}')"
-ZELLIJ_SOCK_BASE="${TMPDIR%/}/zellij-$(id -u)"
-ZELLIJ_SOCK_SUBDIR=""
-shopt -s nullglob
-contract_dirs=("${ZELLIJ_SOCK_BASE}"/contract_version_*)
-shopt -u nullglob
-
-if (( ${#contract_dirs[@]} > 0 )); then
-  ZELLIJ_SOCK_SUBDIR="${contract_dirs[${#contract_dirs[@]} - 1]##*/}"
-elif [[ -d "${ZELLIJ_SOCK_BASE}/${ZELLIJ_VERSION}" ]]; then
-  ZELLIJ_SOCK_SUBDIR="${ZELLIJ_VERSION}"
-else
-  ZELLIJ_SOCK_SUBDIR="${ZELLIJ_VERSION}"
-fi
-
-ZELLIJ_SOCK_DIR="${ZELLIJ_SOCK_BASE}/${ZELLIJ_SOCK_SUBDIR}"
-if [[ "$(uname -s)" == "Darwin" ]]; then
-  SOCK_MAX=104
-else
-  SOCK_MAX=108
-fi
-# socket path = ZELLIJ_SOCK_DIR + "/" + SESSION_NAME
-MAX_SESSION_LEN=$(( SOCK_MAX - ${#ZELLIJ_SOCK_DIR} - 1 - 1 ))
-
-SESSION_NAME="${usage_session_name:-${REPO}}"
-
-# Truncate if needed to avoid zellij socket path overflow.
-if (( ${#SESSION_NAME} > MAX_SESSION_LEN )); then
-  SESSION_NAME="${SESSION_NAME:0:$(( MAX_SESSION_LEN - 1 ))}…"
-fi
-
-echo "Opening zellij session: ${SESSION_NAME}"
-
-# Clear mise task-runner and usage arg env vars so the zellij session starts clean.
-if [[ -n "${__MISE_ORIG_PATH:-}" ]]; then
-  PATH="${__MISE_ORIG_PATH}"
-fi
-unset "${!MISE_@}" "${!__MISE_@}" "${!usage_@}"
-
-if [[ -n "${ZELLIJ:-}" ]]; then
-  if ! zellij list-sessions --short 2>/dev/null | grep -Fxq "${SESSION_NAME}"; then
-    zellij attach --create-background "${SESSION_NAME}" >/dev/null
-  fi
-  exec zellij action switch-session "${SESSION_NAME}"
-fi
-
-if zellij list-sessions --short 2>/dev/null | grep -Fxq "${SESSION_NAME}"; then
-  exec zellij attach "${SESSION_NAME}"
-else
-  exec zellij attach --create "${SESSION_NAME}"
-fi
+printf 'Checkout ready: %s\n' "${TARGET_DIR}"
