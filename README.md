@@ -46,6 +46,14 @@ run `mise run pi:settings` on each machine. It merges the checked-in keys into
 the local `~/.pi/agent/settings.json`: shared keys win, while other settings
 and Pi's generated state stay local. Credentials and sessions are not synced.
 
+The normal setup uses published npm packages for Pi Projects and the Agent PR
+Alerts extension, and a locked GitHub release for the Alerts CLI. Use
+`mise run personal:update` to check these and the other personal runtime tools.
+`mise run personal:update --apply` prepares pin and lock changes for review; it
+does not install anything. Review release notes, including any state migration
+or service restart, before applying new pins with `mise install --locked` and
+`mise run pi:settings`. Keep one install of each extension in the shared profile.
+
 Pi names a saved chat after its first exchange. If the topic changes, use
 `/retitle` or `/retitle <focus hint>` to generate a new name from recent
 conversation without adding a chat turn. You can also ask Pi to rename this

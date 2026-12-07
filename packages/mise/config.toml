@@ -42,6 +42,8 @@ uv = "latest"
 zig = "latest"
 bun = "latest"
 "aqua:aubepkg/aube" = "latest"
+# Select the native CLI archive, not the Pi extension tarball.
+"github:rwjblue/agent-pr-alerts" = { version = "0.1.3", os = ["macos/arm64", "linux/x64"], matching_regex = "^agent-pr-alerts-v.*[.]tar[.]gz$" }
 
 [vars]
 gh_user = "rwjblue"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Check the personal dependency updater with disposable fixtures"
+set -euo pipefail
+
+exec node --test "$MISE_PROJECT_ROOT/mise/lib/personal-update.test.mjs"
