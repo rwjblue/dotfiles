@@ -11,6 +11,7 @@
     "npm:pi-web-access@0.48.0",
     "npm:@narumitw/pi-goal@0.55.13",
     "npm:@narumitw/pi-plan-mode@0.65.0",
+    "npm:@narumitw/pi-stamp@0.54.7",
     "npm:@rwjblue/pi-projects@0.3.1",
     "npm:@rwjblue/pi-agent-pr-alerts@0.2.0"
   ],
