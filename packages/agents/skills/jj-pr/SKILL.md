@@ -41,6 +41,12 @@ Follow `pr-description` in full for BLUF, dual BLUF, Details, stack section
 format, linkify, length, wrapping, citations, and `--body-file`. This skill
 coordinates approval and handles jj bookmarks, push, and `gh` invocation.
 
+This skill opens PRs as drafts and updates existing PRs. It does not link them,
+mark them ready, or merge them. For an explicit landing request, look for
+`pr-land` in the host's skill registry or at `../pr-land/SKILL.md` if present.
+The standalone JJ Workflows plugin does not include it. If unavailable, say so
+and stop at the draft; don't improvise a merge.
+
 ## Process
 
 ### 1. Gather Current State
@@ -256,7 +262,9 @@ If this is a stacked PR, gather the full stack for the PR body:
 - Include the current PR (being created now) as the last entry. Before PR creation, use a placeholder such as `👉 <current PR, created below>`.
 
 Determine stacked PR creation mode:
-- **True stacked mode**: only when `<stacked-base-bookmark>` exists as a branch in `<target-repo>`
+- **Same-repo branch chain**: only when `<stacked-base-bookmark>` exists as a
+  branch in `<target-repo>`. Targeting that branch does not register the PR as
+  a member of a native GitHub stack.
   - Check that exact branch via the repository branches API on `<github-host>`. Confirm a missing branch before falling back. Authentication and transport errors require resolving the lookup.
   - If this succeeds, create with `--base "<stacked-base-bookmark>"`
 - **Upstream fallback mode**: when stacked base branch is missing from `<target-repo>` (common fork flow)
@@ -269,7 +277,7 @@ Determine stacked PR creation mode:
   - Pass fallback context into `pr-description` (depends-on URL if one exists, temporary extra commits, rebase after merge)
 
 For a regular PR or upstream fallback, set `<base-branch>` to the intended
-trunk branch in the target repository. For a true stacked PR, use the
+trunk branch in the target repository. For a same-repo branch chain, use the
 stacked base bookmark. Check for an existing open PR for this head using U1
 before proceeding.
 
@@ -278,8 +286,10 @@ list, and mode. Ask it for the draft title and body via its combined-review
 handoff. Present one review with the target repo, head → base, draft
 status, exact new or rewritten commit message (with subject length), and
 exact PR title and body. List any planned post-create verification
-separately from the GitHub body. Use the shared review preference for
-where to present it.
+separately from the GitHub body. If the request also asks to land the PR,
+state that creation opens a draft, then `pr-land` can mark it ready and
+check whether it can merge. Creating a draft by itself doesn't authorize
+landing. Use the shared review preference for where to present it.
 
 Wait for approval before landing pending changes, pushing, or opening the
 PR. That approval covers the commit message if it needs confirmation, the
@@ -332,13 +342,16 @@ then immediately update the newly created PR body:
 gh pr edit <new-pr-number-or-url> --repo "<github-host>/<target-repo>" --body-file "$body_file"
 ```
 
-The post-create body must include the complete stack with the current PR URL marked by `👉`, for both true stacked mode and upstream fallback mode. This keeps the PR body self-contained and avoids leaving placeholder branch names or "created below" text in the final description.
+The post-create body must include the complete stack with the current PR URL
+marked by `👉`, for both a same-repo branch chain and upstream fallback. This
+keeps the PR body self-contained and avoids unresolved placeholders.
 
 ### C4. Update Stack in Other PRs (stacked PRs only)
 
 After creating the PR, update all other open PRs in the stack so they have the complete stack list.
 
-Only do this in **true stacked mode** where the PRs live in the same `<target-repo>`. Skip this step in upstream fallback mode.
+Only do this for a **same-repo branch chain**. Skip this step in upstream
+fallback mode. These body edits don't change GitHub's native stack membership.
 
 - For each other PR in the stack, read its current body via `gh pr view <pr-number> --repo "<github-host>/<target-repo>" --json body`
 - Replace or insert the `## Stack` section per `pr-description` (immediately below the author-written prose, before generated template metadata). If the template uses `---` to separate reviewer prose from metadata, place the stack before that separator, not at the bottom of the body.
@@ -347,7 +360,10 @@ Only do this in **true stacked mode** where the PRs live in the same `<target-re
 
 ### C5. Report Success
 
-Show the PR URL and confirm the pull request was created.
+Show the PR URL and confirm the pull request was created. A new same-repo
+layer is not automatically a native stack member. For a landing request, follow
+the optional `pr-land` handoff above. Do not retarget a native member to change
+the stack order.
 
 ### C6. Stack composition changes after creation
 
