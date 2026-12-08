@@ -172,11 +172,11 @@ sheer length — is the failure mode. Punchy and skimmable wins.
 
 ## Stack section
 
-If stacked (true stacked mode **or** upstream fallback mode), include a
-**Stack** section immediately below the main author-written description,
-before generated template metadata, checklists, release notes, or tracking
-sections. In templates that separate reviewer prose from metadata with `---`,
-place `## Stack` before that separator.
+Include a **Stack** section for a conventional branch chain, a native GitHub
+stack, or upstream fallback. Place it immediately below the main author-written
+description, before generated template metadata, checklists, release notes, or
+tracking sections. In templates that separate reviewer prose from metadata with
+`---`, place `## Stack` before that separator.
 
 Use a single numbered list with the trunk branch (`master`/`main`/etc.) as
 item **#1** in bold, then PRs in dependency order, each as `#NNN — <short
@@ -200,8 +200,9 @@ renames.
 
 Keep merged PRs in the list, in their original slot. Never drop an entry
 because it merged: the list is the stack's history, and GitHub already marks
-merged `#NNN` links. When a PR joins the stack, add it to every sibling's
-list.
+merged `#NNN` links. It can include unlinked layers and is not evidence of native
+membership or permission to merge. When a PR joins the logical stack, add it to
+every sibling's list as directed by the calling workflow.
 
 When updating sibling PRs, reuse `**BLUF (stack):**` verbatim. Only
 `**BLUF (this PR):**` and the 👉 position differ per PR.
