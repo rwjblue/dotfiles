@@ -10,7 +10,7 @@
     "npm:pi-subagents@0.90.0",
     "npm:pi-web-access@0.48.0",
     "npm:@rwjblue/pi-projects@0.3.1",
-    "npm:@rwjblue/pi-agent-pr-alerts@0.1.3"
+    "npm:@rwjblue/pi-agent-pr-alerts@0.2.0"
   ],
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",
