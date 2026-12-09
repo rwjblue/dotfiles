@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Open an agent task in Rex, defaulting to Pi in Agent Home"
+#MISE description="Open an agent task in Rex, defaulting to Pi in agent-home"
 #MISE dir="{{cwd}}"
 #MISE raw=true
 #USAGE arg "[title]" help="Explicit task title (optional; Pi can name the session automatically)"

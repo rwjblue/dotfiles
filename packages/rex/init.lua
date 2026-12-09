@@ -1,4 +1,4 @@
-local home_session_label = "Agent Home"
+local home_session_label = "agent-home"
 local agents = { pi = true, codex = true, claude = true }
 
 local function terminal(cwd, command)
@@ -14,7 +14,7 @@ local function agent_home_session(cwd)
   for _, session in ipairs(result.sessions or {}) do
     if session.label == home_session_label then
       if session_id then
-        error("More than one Rex session is named Agent Home. Rename the extra session before starting a task.", 0)
+        error("More than one Rex session is named " .. home_session_label .. ". Rename the extra session before starting a task.", 0)
       end
       session_id = session.session_id
     end
@@ -32,7 +32,7 @@ end
 rex.action{
   name = "new_pi_task",
   title = "New Pi Task",
-  description = "Start a Pi conversation in the Agent Home session.",
+  description = "Start a Pi conversation in the " .. home_session_label .. " session.",
   args = { title = "string?", agent = "string?", cwd = "string?" },
   run = function(ctx, args)
     local agent = args.agent or "pi"
