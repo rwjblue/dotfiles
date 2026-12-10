@@ -3,7 +3,16 @@
 set -euo pipefail
 
 root="$MISE_PROJECT_ROOT"
-jq_path="$(command -v jq)"
+jq_path="$(mise which jq 2>/dev/null || true)"
+if [[ -z "$jq_path" ]]; then
+  while IFS= read -r candidate; do
+    if [[ "$candidate" != */mise/shims/* ]]; then
+      jq_path="$candidate"
+      break
+    fi
+  done < <(type -aP jq)
+fi
+jq_path="${jq_path:-$(command -v jq)}"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 
@@ -66,18 +75,28 @@ chmod +x "$fixture/bin/mise" "$SHARED_BINUTILS_PATH/target/debug/setup-local-dot
 cd "$MISE_PROJECT_ROOT"
 bash "$root/mise/tasks/tools/install"
 
-mkdir "$HOME/custom-nvim"
+mkdir "$HOME/custom-nvim" "$HOME/.agents"
 ln -s ../custom-nvim "$HOME/.config/nvim"
 ln -s "$MISE_PROJECT_ROOT/packages/starship/" "$HOME/.config/starship"
+ln -s "$MISE_PROJECT_ROOT/packages/1Password/" "$HOME/.config/1Password"
+ln -s "$MISE_PROJECT_ROOT/packages/agents/skills" "$HOME/.agents/skills"
 ln -s missing-zshrc "$HOME/.zshrc"
 pi_home="$HOME/.pi/agent"
 mkdir -p "$pi_home"
 printf '%s\n' '{"theme":"light","deviceId":"local-id","compaction":{"enabled":false,"keepRecentTokens":1234}}' >"$pi_source/settings.json"
 ln -s "$pi_source/settings.json" "$pi_home/settings.json"
-bash "$root/mise/tasks/dot/install"
+install_output="$(bash "$root/mise/tasks/dot/install")"
+if grep -Fq "$HOME/.agents/skills already exists" <<<"$install_output"; then
+  printf 'Unexpected trailing-slash warning for %s\n' "$HOME/.agents/skills" >&2
+  exit 1
+fi
 
 [[ "$(readlink "$HOME/.config/nvim")" == ../custom-nvim ]]
 [[ "$(readlink "$HOME/.config/starship")" == "$MISE_PROJECT_ROOT/packages-dist/starship/" ]]
+[[ ! -L "$HOME/.config/1Password" && -d "$HOME/.config/1Password" ]]
+[[ "$(readlink "$HOME/.config/1Password/ssh/agent.toml")" == "$MISE_PROJECT_ROOT/packages/1Password/ssh/agent.toml" ]]
+[[ -f "$HOME/.config/1Password/ssh/agent.toml" ]]
+[[ "$(readlink "$HOME/.agents/skills")" == "$MISE_PROJECT_ROOT/packages/agents/skills" ]]
 [[ "$(readlink "$HOME/.config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
 [[ -f "$HOME/.config/rex/init.lua" ]]
 [[ -L "$HOME/.zshrc" && -f "$HOME/.zshrc" ]]
@@ -93,6 +112,7 @@ unlink "$HOME/.config/wezterm"
 mkdir "$HOME/.config/wezterm"
 printf 'config to preserve\n' >"$HOME/.config/wezterm/retained.txt"
 printf 'local override\n' >"$HOME/.zshrc.local"
+touch "$HOME/.config/1Password/telemetry-enabled"
 jq '.theme = "light"' "$pi_source/settings.defaults.json" >"$fixture/pi-defaults.json"
 mv "$fixture/pi-defaults.json" "$pi_source/settings.defaults.json"
 private_defaults="$fixture/pi-private-settings.json"
@@ -118,6 +138,8 @@ rm "$pi_source/settings.local.json"
 mise run pi:settings
 jq -e '.defaultProvider == "openai" and .defaultModel == "gpt-6.2-sol"' "$pi_home/settings.json" >/dev/null
 [[ -L "$HOME/.config/wezterm" && -d "$HOME/.config/wezterm" ]]
+[[ ! -L "$HOME/.config/1Password" && -f "$HOME/.config/1Password/telemetry-enabled" ]]
+[[ "$(readlink "$HOME/.config/1Password/ssh/agent.toml")" == "$MISE_PROJECT_ROOT/packages/1Password/ssh/agent.toml" ]]
 [[ "$(readlink "$fixture/config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
 [[ -f "$fixture/config/rex/init.lua" ]]
 [[ "$(cat "$XDG_STATE_HOME"/dotfiles/backups/*/.config/wezterm/retained.txt)" == 'config to preserve' ]]

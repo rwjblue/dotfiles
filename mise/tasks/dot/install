@@ -36,7 +36,7 @@ link_dotfile() {
       echo "$dest is a broken symlink, replacing it"
       rm "$dest"
       ln -s "$src" "$dest"
-    elif [ "$current" != "$src" ]; then
+    elif [ "${current%/}" != "${src%/}" ]; then
       echo "$dest already exists and is symlinked to $current"
     fi
   elif [ -e "$dest" ]; then
@@ -96,7 +96,14 @@ link_dotfile "packages/ghostty/"                                "$HOME/.config/g
 link_dotfile "packages/zellij/"                                 "$HOME/.config/zellij"
 link_dotfile "packages/rex/"                                    "${XDG_CONFIG_HOME:-$HOME/.config}/rex"
 link_dotfile "packages/ssh/rc"                                  "$HOME/.ssh/rc"
-link_dotfile "packages/1Password/"                              "$HOME/.config/1Password"
+onepassword_dir="$HOME/.config/1Password"
+if [ -L "$onepassword_dir" ]; then
+  onepassword_target=$(readlink "$onepassword_dir")
+  if [ "${onepassword_target%/}" = "$DOTFILES_DIR/packages/1Password" ]; then
+    rm "$onepassword_dir"
+  fi
+fi
+link_dotfile "packages/1Password/ssh/agent.toml"                "$onepassword_dir/ssh/agent.toml"
 link_dotfile "packages/mise/"                                   "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
 link_dotfile "packages/mcp/"                                    "$HOME/.config/mcp"
 link_dotfile "packages/hammerspoon/"                            "$HOME/.hammerspoon"
