@@ -1,0 +1,11 @@
+{
+  "retryUsageLimits": true,
+  "defaultWaitDelayMs": 300000,
+  "rpc": {
+    "enabled": false
+  },
+  "continuationLimits": {
+    "automaticTurns": 500,
+    "noProgressTurns": 3
+  }
+}

@@ -30,7 +30,7 @@ for package in "$root/packages/"*; do
 done
 pi_source="$MISE_PROJECT_ROOT/packages/pi/agent"
 mkdir "$pi_source"
-cp -R "$root/packages/pi/agent/"{settings.defaults.json,extensions,prompts,themes} "$pi_source/"
+cp -R "$root/packages/pi/agent/"{settings.defaults.json,pi-goal.json,extensions,prompts,themes} "$pi_source/"
 ln -s "$jq_path" "$fixture/bin/jq"
 ln -s "$root/mise" "$MISE_PROJECT_ROOT/mise"
 
@@ -104,6 +104,8 @@ fi
 for resource in extensions prompts themes; do
   [[ -L "$pi_home/$resource" && -f "$pi_home/$resource/.gitkeep" ]]
 done
+[[ "$(readlink "$pi_home/pi-goal.json")" == "$pi_source/pi-goal.json" ]]
+jq -e '.retryUsageLimits == true and .continuationLimits.automaticTurns == 500' "$pi_home/pi-goal.json" >/dev/null
 [[ ! -L "$pi_home/settings.json" ]]
 jq -e '.theme == "dark" and .deviceId == "local-id" and .compaction == {enabled: true, keepRecentTokens: 1234}' "$pi_home/settings.json" >/dev/null
 jq -e '.theme == "light"' "$pi_source/settings.json" >/dev/null

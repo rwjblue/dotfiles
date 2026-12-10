@@ -123,6 +123,7 @@ link_dotfile "packages/agent-browser/config.json"               "$HOME/.agent-br
 link_dotfile "packages/opencode/opencode.json"                  "$HOME/.config/opencode/opencode.json"
 link_dotfile "packages/agents/AGENTS.md"                        "$HOME/.pi/agent/AGENTS.md"
 link_dotfile "packages/pi/agent/extensions"                     "$HOME/.pi/agent/extensions"
+link_dotfile "packages/pi/agent/pi-goal.json"                   "$HOME/.pi/agent/pi-goal.json"
 link_dotfile "packages/pi/agent/prompts"                        "$HOME/.pi/agent/prompts"
 link_dotfile "packages/pi/agent/themes"                         "$HOME/.pi/agent/themes"
 
