@@ -136,7 +136,12 @@ fi
 cmp "$pi_home/settings.json" "$fixture/settings-merged.json"
 rm "$pi_source/settings.local.json"
 mise run pi:settings
-jq -e '.defaultProvider == "openai" and .defaultModel == "gpt-6.2-sol"' "$pi_home/settings.json" >/dev/null
+jq -e --slurpfile defaults "$pi_source/settings.defaults.json" '
+  (.defaultProvider | type == "string") and
+  (.defaultModel | type == "string") and
+  .defaultProvider == $defaults[0].defaultProvider and
+  .defaultModel == $defaults[0].defaultModel
+' "$pi_home/settings.json" >/dev/null
 [[ -L "$HOME/.config/wezterm" && -d "$HOME/.config/wezterm" ]]
 [[ ! -L "$HOME/.config/1Password" && -f "$HOME/.config/1Password/telemetry-enabled" ]]
 [[ "$(readlink "$HOME/.config/1Password/ssh/agent.toml")" == "$MISE_PROJECT_ROOT/packages/1Password/ssh/agent.toml" ]]
