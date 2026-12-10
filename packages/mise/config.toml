@@ -19,6 +19,7 @@ cosign = "latest"
 usage = "latest"
 "go:github.com/spf13/cobra-cli" = "latest"
 "claude-code" = "latest"
+antigravity-cli = "latest"
 opencode = "2"
 "npm:@earendil-works/pi-coding-agent" = "latest"
 "npm:sort-package-json" = "latest"
@@ -50,6 +51,9 @@ gh_user = "rwjblue"
 # machine_role = "personal" # override in config.local.toml (e.g. "work")
 
 [env]
+# Let `mise run up:ai` upgrade agy instead of letting agy replace the mise-managed binary.
+# https://antigravity.google/docs/cli/troubleshooting/
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 # Use the selected account when available and let mise run before gh auth login.
 GH_TOKEN = { value = "{{ exec(command='gh auth token --user ' ~ (vars.gh_user | quote) ~ ' 2>/dev/null || true', cache_duration='1m') | default(value=env.GH_TOKEN | default(value=''), boolean=true) }}", redact = true }
 

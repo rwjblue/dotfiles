@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -*- mode: sh; sh-shell: bash; -*-
-#MISE description="Update AI coding tools (opencode, claude-code, codex, openspec, agent-browser)"
+#MISE description="Update AI coding tools (opencode, claude-code, antigravity-cli, codex, openspec, agent-browser)"
 
 set -euo pipefail
 
@@ -14,6 +14,7 @@ trap 'rm -f "$upgrade_output_file"' EXIT
 tools=(
   opencode
   claude-code
+  antigravity-cli
   npm:@openai/codex
   npm:@fission-ai/openspec
   npm:agent-browser

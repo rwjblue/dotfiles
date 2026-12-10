@@ -52,6 +52,9 @@ case "$*" in
   'run pi:settings')
     bash "$MISE_PROJECT_ROOT/mise/tasks/pi/settings"
     ;;
+  'run agy:settings')
+    bash "$MISE_PROJECT_ROOT/mise/tasks/agy/settings"
+    ;;
   'run cursor:skills-sync' | 'run cursor:skills-sync-agent')
     [[ -f "$HOME/.zshrc" ]]
     ;;
@@ -97,6 +100,7 @@ fi
 [[ "$(readlink "$HOME/.config/1Password/ssh/agent.toml")" == "$MISE_PROJECT_ROOT/packages/1Password/ssh/agent.toml" ]]
 [[ -f "$HOME/.config/1Password/ssh/agent.toml" ]]
 [[ "$(readlink "$HOME/.agents/skills")" == "$MISE_PROJECT_ROOT/packages/agents/skills" ]]
+[[ "$(readlink "$HOME/.gemini/AGENTS.md")" == "$MISE_PROJECT_ROOT/packages/agents/AGENTS.md" ]]
 [[ "$(readlink "$HOME/.config/rex")" == "$MISE_PROJECT_ROOT/packages/rex/" ]]
 [[ -f "$HOME/.config/rex/init.lua" ]]
 [[ -L "$HOME/.zshrc" && -f "$HOME/.zshrc" ]]
@@ -109,6 +113,8 @@ jq -e '.retryUsageLimits == true and .continuationLimits.automaticTurns == 500' 
 [[ ! -L "$pi_home/settings.json" ]]
 jq -e '.theme == "dark" and .deviceId == "local-id" and .compaction == {enabled: true, keepRecentTokens: 1234}' "$pi_home/settings.json" >/dev/null
 jq -e '.theme == "light"' "$pi_source/settings.json" >/dev/null
+agy_settings="$HOME/.gemini/antigravity-cli/settings.json"
+jq -e '. == {colorScheme: "tokyo night", agentMode: ""}' "$agy_settings" >/dev/null
 
 unlink "$HOME/.config/wezterm"
 mkdir "$HOME/.config/wezterm"
@@ -172,5 +178,28 @@ rm "$pi_home/settings.json"
 ln -s "$fixture/custom-settings.json" "$pi_home/settings.json"
 mise run pi:settings
 [[ "$(readlink "$pi_home/settings.json")" == "$fixture/custom-settings.json" ]]
+
+# Antigravity keeps workspace trust in the same file as shared preferences.
+printf '%s\n' '{"colorScheme":"dark","agentMode":"auto","trustedWorkspaces":["/tmp/example"]}' >"$agy_settings"
+mise run agy:settings
+jq -e '. == {colorScheme: "tokyo night", agentMode: "", trustedWorkspaces: ["/tmp/example"]}' "$agy_settings" >/dev/null
+
+# Applying the same defaults must not rewrite a semantically identical file.
+agy_merged='{"colorScheme":"tokyo night","agentMode":"","trustedWorkspaces":["/tmp/example"]}'
+printf '%s\n' "$agy_merged" >"$agy_settings"
+mise run agy:settings
+cmp "$agy_settings" <(printf '%s\n' "$agy_merged")
+
+printf '%s\n' 'not valid JSON' >"$agy_settings"
+if mise run agy:settings >/dev/null 2>&1; then
+  printf 'Expected malformed Antigravity CLI settings to fail.\n' >&2
+  exit 1
+fi
+cmp "$agy_settings" <(printf '%s\n' 'not valid JSON')
+mv "$agy_settings" "$fixture/custom-agy-settings.json"
+ln -s "$fixture/custom-agy-settings.json" "$agy_settings"
+mise run agy:settings
+[[ "$(readlink "$agy_settings")" == "$fixture/custom-agy-settings.json" ]]
+cmp "$agy_settings" <(printf '%s\n' 'not valid JSON')
 
 printf 'Install checks passed.\n'

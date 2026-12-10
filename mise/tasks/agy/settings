@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#MISE description="Apply shared Antigravity CLI defaults without overwriting local state"
+set -euo pipefail
+
+dir="$HOME/.gemini/antigravity-cli"
+settings="$dir/settings.json"
+defaults="$MISE_PROJECT_ROOT/packages/antigravity-cli/settings.defaults.json"
+
+if ! command -v jq >/dev/null; then
+  printf 'jq is required to apply Antigravity CLI settings.\n' >&2
+  exit 1
+fi
+
+if [[ -L "$settings" ]]; then
+  printf 'Leaving Antigravity CLI settings symlink unchanged: %s\n' "$settings" >&2
+  exit 0
+fi
+
+input=-
+if [[ -f "$settings" ]]; then
+  input="$settings"
+elif [[ -e "$settings" ]]; then
+  printf 'Expected a file at %s\n' "$settings" >&2
+  exit 1
+fi
+
+(umask 077; mkdir -p "$dir")
+tmp="$(mktemp "$dir/.settings.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
+# Preserve unmanaged keys, including the CLI's local workspace trust list.
+jq -es --slurpfile defaults "$defaults" '
+  def single_object: length == 1 and (.[0] | type) == "object";
+  if single_object and ($defaults | single_object) then
+    .[0] * $defaults[0]
+  else
+    error("expected one JSON object in each Antigravity CLI settings input")
+  end
+' "$input" >"$tmp" <<< '{}'
+
+if [[ "$input" == - ]] || ! jq -e --slurpfile merged "$tmp" '. == $merged[0]' "$settings" >/dev/null; then
+  mv -f "$tmp" "$settings"
+  printf 'Updated %s\n' "$settings"
+fi

@@ -35,6 +35,22 @@ mise run agent-review:test    # Run agent-review.nvim tests headless
 
 Use `brew update` directly to refresh Homebrew's package metadata. Use the Brewfile preview to decide which installed packages belong in the shared manifest.
 
+### Antigravity CLI
+
+Mise installs `agy`. Run `agy` from a project and sign in with the Google
+account that owns your subscription; `/usage` shows your quota. Upgrade it
+with `mise run up:ai`, not `agy update`.
+
+`mise run dot:install` applies the portable preferences in
+`packages/antigravity-cli/settings.defaults.json`. To reapply them on their
+own, run `mise run agy:settings` from this checkout. Shared keys win, but
+workspace trust and other unmanaged settings stay in the regular local
+`~/.gemini/antigravity-cli/settings.json` file. The shared settings select
+Tokyo Night and Request Review mode. No launcher is needed.
+
+The installer links the shared agent instructions to `~/.gemini/AGENTS.md`.
+`agy` already discovers the shared skills in `~/.agents/skills/`.
+
 ### Pi configuration
 
 `mise run dot:install` links Pi's shared instructions and the

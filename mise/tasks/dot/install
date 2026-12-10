@@ -116,6 +116,7 @@ link_dotfile "packages/agents/skills/"                          "$HOME/.claude/s
 link_dotfile "packages/agents/AGENTS.md"                        "$HOME/.claude/CLAUDE.md"
 link_dotfile "packages/agents/skills/"                          "$HOME/.agents/skills"
 link_dotfile "packages/agents/AGENTS.md"                        "$HOME/.agents/AGENTS.md"
+link_dotfile "packages/agents/AGENTS.md"                        "$HOME/.gemini/AGENTS.md"
 link_dotfile "packages/codex/skills/"                           "$HOME/.codex/skills"
 link_dotfile "packages/agents/AGENTS.md"                        "$HOME/.codex/AGENTS.md"
 link_dotfile "packages/codex/RTK.md"                            "$HOME/.codex/RTK.md"
@@ -158,6 +159,7 @@ fi
 
 # Read the private Pi settings override after the local installer links it in.
 mise run pi:settings
+mise run agy:settings
 
 # After local setup, so the mirror includes private skills it links in
 mise run cursor:skills-sync || echo "WARNING: Cursor skill sync incomplete; the LaunchAgent will retry"
