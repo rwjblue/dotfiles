@@ -809,6 +809,15 @@ specifiers = ["latest"]
 [tools."npm:ccstatusline".provenance]
 repository = "github.com/sirmalloc/ccstatusline"
 
+[[tools."npm:cf"]]
+version = "1.0.0"
+aube = { path = "locks/npm-cf/1.0.0", digest = "sha256:19031c05be5cd9ab19a513dd553c0196a8d2f152faef5d7d54106ca5b17e57d2" }
+backend = "npm:cf"
+specifiers = ["latest"]
+
+[tools."npm:cf".provenance]
+repository = "github.com/cloudflare/cf"
+
 [[tools."npm:sort-package-json"]]
 version = "4.1.0"
 aube = { path = "locks/npm-sort-package-json/4.1.0", digest = "sha256:08405cd80a7e45649dff5aca4f5192e81456c5910a5791fb327dd81ebe80398d" }
