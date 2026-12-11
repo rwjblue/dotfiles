@@ -783,8 +783,8 @@ backend = "npm:@mcpjam/inspector"
 specifiers = ["3"]
 
 [[tools."npm:@openai/codex"]]
-version = "0.176.0"
-aube = { path = "locks/npm-openai-codex/0.176.0", digest = "sha256:82789ac28ddcbf56fc4b5edda4d72463479af5b3524d3f42696305f379b9a70f" }
+version = "0.177.1"
+aube = { path = "locks/npm-openai-codex/0.177.1", digest = "sha256:b7f73655cd814f0ee2171f35dbd9ee9a3b4782bd5b155098aced8aaad6d1318f" }
 backend = "npm:@openai/codex"
 specifiers = ["latest"]
 
