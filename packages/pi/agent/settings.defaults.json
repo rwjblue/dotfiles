@@ -17,5 +17,8 @@
   ],
   "defaultProvider": "google-ai-ultra",
   "defaultModel": "gemini-4-neon",
-  "defaultThinkingLevel": "high"
+  "defaultThinkingLevel": "high",
+  "subagents": {
+    "defaultModel": "openai/gpt-6.2-sol:xhigh"
+  }
 }
