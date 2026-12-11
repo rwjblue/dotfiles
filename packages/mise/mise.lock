@@ -636,6 +636,18 @@ url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent
 url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
 provenance = "github-attestations"
 
+[tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64-musl"]
+checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
+url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
+provenance = "github-attestations"
+
+[tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
+url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
+provenance = "github-attestations"
+
 [tools."github:rwjblue/agent-pr-alerts"."platforms.macos-arm64"]
 checksum = "sha256:a46fb98d852dbd91bceafb683db801cfefe53e02f1b184b1fb11bbd76ba22423"
 url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-macos-arm64.tar.gz"
@@ -771,8 +783,8 @@ backend = "npm:@mcpjam/inspector"
 specifiers = ["3"]
 
 [[tools."npm:@openai/codex"]]
-version = "0.175.0"
-aube = { path = "locks/npm-openai-codex/0.175.0", digest = "sha256:3df929babb06e361e19385fabf4f01adb24ce3b085e75b3594680a1ad120a7d5" }
+version = "0.176.0"
+aube = { path = "locks/npm-openai-codex/0.176.0", digest = "sha256:82789ac28ddcbf56fc4b5edda4d72463479af5b3524d3f42696305f379b9a70f" }
 backend = "npm:@openai/codex"
 specifiers = ["latest"]
 
