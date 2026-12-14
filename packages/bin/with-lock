@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""Serialize commands with OS flock locks and inspectable JSON metadata."""
+from __future__ import annotations
+
+import errno
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+EX_USAGE = 64
+EX_TEMPFAIL = 75
+EX_TIMEOUT = 124
+
+SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def default_lock_dir() -> Path:
+    env_dir = os.environ.get("WITH_LOCK_DIR")
+    if env_dir:
+        return Path(env_dir).expanduser()
+    state_home = os.environ.get("XDG_STATE_HOME")
+    if state_home:
+        base = Path(state_home).expanduser()
+    else:
+        base = Path.home() / ".local" / "state"
+    return base / "with-lock"
+
+
+def lock_path_for_name(lock_dir: Path, name: str) -> Path:
+    if not name or name in (".", "..") or "\x00" in name:
+        raise ValueError(f"invalid lock name: {name!r}")
+    if SAFE_NAME_RE.match(name) and not name.startswith("."):
+        filename = f"{name}.lock"
+    else:
+        sanitized = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("._-") or "lock"
+        digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:8]
+        filename = f"{sanitized}-{digest}.lock"
+    return lock_dir / filename
+
+
+def read_metadata(path: Path) -> Dict[str, Any]:
+    try:
+        raw = path.read_text(encoding="utf-8").strip()
+        if not raw:
+            return {}
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def write_metadata(fd: int, data: Dict[str, Any]) -> None:
+    payload = (json.dumps(data, sort_keys=True) + "\n").encode("utf-8")
+    os.lseek(fd, 0, os.SEEK_SET)
+    os.ftruncate(fd, 0)
+    os.write(fd, payload)
+
+
+def clear_metadata(fd: int) -> None:
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.ftruncate(fd, 0)
+    except OSError:
+        pass
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def format_holder(meta: Dict[str, Any]) -> str:
+    if not meta:
+        return "held by another process"
+    parts = []
+    pid = meta.get("child_pid") or meta.get("pid")
+    if pid:
+        parts.append(f"pid {pid}")
+    acquired = meta.get("acquired_at")
+    if acquired:
+        parts.append(f"since {acquired}")
+    cmd = meta.get("command")
+    if isinstance(cmd, list) and cmd:
+        preview = " ".join(str(x) for x in cmd[:4])
+        if len(cmd) > 4:
+            preview += " ..."
+        parts.append(f"cmd={preview}")
+    return "held by " + ", ".join(parts) if parts else "held by another process"
+
+
+def probe_lock_file(path: Path) -> Dict[str, Any]:
+    info: Dict[str, Any] = {
+        "path": str(path),
+        "held": False,
+    }
+    if not path.exists():
+        return info
+    try:
+        fd = os.open(str(path), os.O_RDONLY)
+    except OSError:
+        return info
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            info["held"] = False
+        except OSError as exc:
+            if exc.errno in (errno.EAGAIN, errno.EWOULDBLOCK):
+                info["held"] = True
+                meta = read_metadata(path)
+                if meta:
+                    info["holder"] = meta
+            else:
+                raise
+    finally:
+        os.close(fd)
+    return info
+
+
+def run_status(
+    lock_dir: Path,
+    name: Optional[str],
+    lock_file: Optional[Path],
+    as_json: bool,
+) -> int:
+    entries: List[Dict[str, Any]] = []
+    if lock_file is not None:
+        entry = probe_lock_file(lock_file)
+        entry["name"] = lock_file.stem
+        entries.append(entry)
+    elif name is not None:
+        path = lock_path_for_name(lock_dir, name)
+        entry = probe_lock_file(path)
+        entry["name"] = name
+        entries.append(entry)
+    else:
+        if lock_dir.is_dir():
+            for path in sorted(lock_dir.glob("*.lock")):
+                entry = probe_lock_file(path)
+                if entry["held"]:
+                    holder = entry.get("holder") or {}
+                    entry["name"] = holder.get("name") or path.stem
+                    entries.append(entry)
+
+    if as_json:
+        print(json.dumps(entries, indent=2, sort_keys=True))
+    else:
+        if not entries:
+            print("No active locks.")
+        else:
+            for entry in entries:
+                if entry["held"]:
+                    holder = entry.get("holder") or {}
+                    print(f"{entry['name']}: HELD ({format_holder(holder)}) [{entry['path']}]")
+                else:
+                    print(f"{entry['name']}: free [{entry['path']}]")
+    return 0
+
+
+def acquire_lock(
+    fd: int,
+    path: Path,
+    label: str,
+    non_blocking: bool,
+    timeout: Optional[float],
+    quiet: bool,
+) -> int:
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return 0
+    except OSError as exc:
+        if exc.errno not in (errno.EAGAIN, errno.EWOULDBLOCK):
+            raise
+
+    holder_desc = format_holder(read_metadata(path))
+    if non_blocking:
+        if not quiet:
+            print(f"with-lock: {label} busy ({holder_desc})", file=sys.stderr)
+        return EX_TEMPFAIL
+
+    if not quiet:
+        print(f"with-lock: waiting for {label} ({holder_desc})", file=sys.stderr)
+
+    if timeout is None:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        return 0
+
+    deadline = time.monotonic() + timeout
+    delay = 0.05
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            if not quiet:
+                latest = format_holder(read_metadata(path))
+                print(
+                    f"with-lock: timed out after {timeout:g}s waiting for {label} ({latest})",
+                    file=sys.stderr,
+                )
+            return EX_TIMEOUT
+        time.sleep(min(delay, remaining))
+        delay = min(delay * 1.5, 0.25)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return 0
+        except OSError as exc:
+            if exc.errno not in (errno.EAGAIN, errno.EWOULDBLOCK):
+                raise
+
+
+def print_usage(stream: Any = sys.stderr) -> None:
+    print(
+        "usage:\n"
+        "  with-lock [OPTIONS] <name> -- <command> [args...]\n"
+        "  with-lock [OPTIONS] --lock-file <path> -- <command> [args...]\n"
+        "  with-lock --status [--json] [--lock-dir <dir>] [name]\n"
+        "\n"
+        "options:\n"
+        "  -n, --non-blocking     fail immediately (exit 75) if lock is held\n"
+        "  -t, --timeout SECONDS  wait at most SECONDS (exit 124 on timeout)\n"
+        "  -q, --quiet            suppress stderr waiting/busy notices\n"
+        "  --lock-dir DIR         override default lock directory\n"
+        "  --lock-file PATH       use an explicit lock file path\n"
+        "  --status               inspect lock state instead of running a command\n"
+        "  --json                 JSON output for --status\n"
+        "  -h, --help             show this help message",
+        file=stream,
+    )
+
+
+def parse_args(argv: List[str]) -> Tuple[Dict[str, Any], Optional[str], List[str]]:
+    opts: Dict[str, Any] = {
+        "non_blocking": False,
+        "timeout": None,
+        "quiet": False,
+        "lock_dir": None,
+        "lock_file": None,
+        "status": False,
+        "json": False,
+        "help": False,
+    }
+    i = 0
+    name: Optional[str] = None
+    cmd: List[str] = []
+
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--":
+            cmd = argv[i + 1 :]
+            break
+        if arg in ("-h", "--help"):
+            opts["help"] = True
+            return opts, None, []
+        if arg in ("-n", "--non-blocking"):
+            opts["non_blocking"] = True
+            i += 1
+        elif arg in ("-q", "--quiet"):
+            opts["quiet"] = True
+            i += 1
+        elif arg == "--status":
+            opts["status"] = True
+            i += 1
+        elif arg == "--json":
+            opts["json"] = True
+            i += 1
+        elif arg in ("-t", "--timeout"):
+            if i + 1 >= len(argv):
+                raise ValueError(f"{arg} requires a value")
+            val = float(argv[i + 1])
+            if val < 0:
+                raise ValueError("--timeout must be >= 0")
+            opts["timeout"] = val
+            i += 2
+        elif arg.startswith("--timeout="):
+            val = float(arg.split("=", 1)[1])
+            if val < 0:
+                raise ValueError("--timeout must be >= 0")
+            opts["timeout"] = val
+            i += 1
+        elif arg == "--lock-dir":
+            if i + 1 >= len(argv):
+                raise ValueError("--lock-dir requires a value")
+            opts["lock_dir"] = Path(argv[i + 1]).expanduser()
+            i += 2
+        elif arg.startswith("--lock-dir="):
+            opts["lock_dir"] = Path(arg.split("=", 1)[1]).expanduser()
+            i += 1
+        elif arg == "--lock-file":
+            if i + 1 >= len(argv):
+                raise ValueError("--lock-file requires a value")
+            opts["lock_file"] = Path(argv[i + 1]).expanduser()
+            i += 2
+        elif arg.startswith("--lock-file="):
+            opts["lock_file"] = Path(arg.split("=", 1)[1]).expanduser()
+            i += 1
+        elif arg.startswith("-"):
+            raise ValueError(f"unknown option: {arg}")
+        else:
+            if opts["lock_file"] is not None:
+                cmd = argv[i:]
+                break
+            name = arg
+            i += 1
+            if i < len(argv):
+                if argv[i] == "--":
+                    cmd = argv[i + 1 :]
+                elif opts["status"]:
+                    raise ValueError(f"unexpected argument for --status: {argv[i]}")
+                else:
+                    cmd = argv[i:]
+            break
+
+    return opts, name, cmd
+
+
+def main(argv: List[str]) -> int:
+    try:
+        opts, name, cmd = parse_args(argv)
+    except ValueError as exc:
+        print(f"with-lock: {exc}", file=sys.stderr)
+        print_usage(sys.stderr)
+        return EX_USAGE
+
+    if opts["help"]:
+        print_usage(sys.stdout)
+        return 0
+
+    lock_dir: Path = opts["lock_dir"] or default_lock_dir()
+    lock_file: Optional[Path] = opts["lock_file"]
+
+    if opts["status"]:
+        if name is not None and lock_file is not None:
+            print("with-lock: pass either <name> or --lock-file, not both", file=sys.stderr)
+            return EX_USAGE
+        try:
+            return run_status(lock_dir, name, lock_file, opts["json"])
+        except ValueError as exc:
+            print(f"with-lock: {exc}", file=sys.stderr)
+            return EX_USAGE
+
+    if lock_file is not None and name is not None:
+        print("with-lock: pass either <name> or --lock-file, not both", file=sys.stderr)
+        return EX_USAGE
+    if lock_file is None and name is None:
+        print("with-lock: missing lock <name> (or --lock-file)", file=sys.stderr)
+        print_usage(sys.stderr)
+        return EX_USAGE
+    if not cmd:
+        print("with-lock: missing command to execute", file=sys.stderr)
+        print_usage(sys.stderr)
+        return EX_USAGE
+
+    try:
+        path = lock_file if lock_file is not None else lock_path_for_name(lock_dir, name or "")
+    except ValueError as exc:
+        print(f"with-lock: {exc}", file=sys.stderr)
+        return EX_USAGE
+
+    label = name if name is not None else str(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(path), os.O_CREAT | os.O_RDWR, 0o644)
+    acquired = False
+    try:
+        rc = acquire_lock(
+            fd=fd,
+            path=path,
+            label=label,
+            non_blocking=opts["non_blocking"],
+            timeout=opts["timeout"],
+            quiet=opts["quiet"],
+        )
+        if rc != 0:
+            return rc
+        acquired = True
+
+        meta: Dict[str, Any] = {
+            "name": label,
+            "pid": os.getpid(),
+            "ppid": os.getppid(),
+            "child_pid": None,
+            "acquired_at": utc_now_iso(),
+            "cwd": os.getcwd(),
+            "command": cmd,
+        }
+        write_metadata(fd, meta)
+
+        proc: Optional[subprocess.Popen[Any]] = None
+
+        def forward_signal(signum: int, _frame: Any) -> None:
+            if proc is not None and proc.poll() is None:
+                try:
+                    proc.send_signal(signum)
+                except OSError:
+                    pass
+
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, forward_signal)
+
+        try:
+            proc = subprocess.Popen(cmd, close_fds=True)
+        except FileNotFoundError:
+            print(f"with-lock: command not found: {cmd[0]}", file=sys.stderr)
+            return 127
+        except PermissionError:
+            print(f"with-lock: permission denied: {cmd[0]}", file=sys.stderr)
+            return 126
+
+        meta["child_pid"] = proc.pid
+        write_metadata(fd, meta)
+
+        while True:
+            try:
+                ret = proc.wait()
+                break
+            except KeyboardInterrupt:
+                if proc.poll() is None:
+                    try:
+                        proc.send_signal(signal.SIGINT)
+                    except OSError:
+                        pass
+
+        return ret if ret >= 0 else 128 - ret
+    finally:
+        if acquired:
+            clear_metadata(fd)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

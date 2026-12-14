@@ -94,6 +94,9 @@ if grep -Fq "$HOME/.agents/skills already exists" <<<"$install_output"; then
   exit 1
 fi
 
+[[ "$(readlink "$HOME/.local/bin/with-lock")" == "$MISE_PROJECT_ROOT/packages/bin/with-lock" ]]
+[[ -x "$HOME/.local/bin/with-lock" ]]
+python3 "$root/packages/bin/test_with_lock.py"
 [[ "$(readlink "$HOME/.config/nvim")" == ../custom-nvim ]]
 [[ "$(readlink "$HOME/.config/starship")" == "$MISE_PROJECT_ROOT/packages-dist/starship/" ]]
 [[ ! -L "$HOME/.config/1Password" && -d "$HOME/.config/1Password" ]]

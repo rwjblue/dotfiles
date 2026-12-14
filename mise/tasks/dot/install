@@ -68,10 +68,12 @@ mise run shell:update
 
 # Ensure directories exist
 mkdir -p ~/bin
+mkdir -p ~/.local/bin
 mkdir -p ~/.ssh
 mkdir -p ~/.cargo
 
 # Cross-platform dotfiles
+link_dotfile "packages/bin/with-lock"                           "$HOME/.local/bin/with-lock"
 link_dotfile "packages/nvim"                                    "$HOME/.config/nvim"
 link_dotfile "packages-dist/starship/jj.toml"                  "$HOME/.config/starship.toml"
 starship_dir="$HOME/.config/starship"
