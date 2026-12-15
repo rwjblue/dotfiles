@@ -617,41 +617,29 @@ url = "https://github.com/rtk-ai/rtk/releases/download/v1.3.0/rtk-oss-x86_64-pc-
 url_api = "https://api.github.com/repos/rtk-ai/rtk/releases/assets/811764135"
 
 [[tools."github:rwjblue/agent-pr-alerts"]]
-version = "0.2.1"
+version = "0.3.1"
 backend = "github:rwjblue/agent-pr-alerts"
-specifiers = ["0.2.1"]
+specifiers = ["0.3.1"]
 
 [tools."github:rwjblue/agent-pr-alerts".options]
 matching_regex = "^agent-pr-alerts-v.*[.]tar[.]gz$"
 
 [tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64"]
-checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
-url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
+checksum = "sha256:4f416a995dfd2d591e0965bfdb4466ea3e7d9534dba65a0b0951039a39d5fb30"
+url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.3.1/agent-pr-alerts-v0.3.1-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/882853938"
 provenance = "github-attestations"
 
 [tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64-baseline"]
-checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
-url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
-provenance = "github-attestations"
-
-[tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64-musl"]
-checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
-url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
-provenance = "github-attestations"
-
-[tools."github:rwjblue/agent-pr-alerts"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:94aed36609055634b123c9dcf5efc34023c0e91be3553baee04212e29c87732a"
-url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135255"
+checksum = "sha256:4f416a995dfd2d591e0965bfdb4466ea3e7d9534dba65a0b0951039a39d5fb30"
+url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.3.1/agent-pr-alerts-v0.3.1-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/882853938"
 provenance = "github-attestations"
 
 [tools."github:rwjblue/agent-pr-alerts"."platforms.macos-arm64"]
-checksum = "sha256:a46fb98d852dbd91bceafb683db801cfefe53e02f1b184b1fb11bbd76ba22423"
-url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.2.1/agent-pr-alerts-v0.2.1-macos-arm64.tar.gz"
-url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/866135258"
+checksum = "sha256:2678423d0d7932fb6cb1635f92b97c690cdb39e07ddcc041b7302391e9965a81"
+url = "https://github.com/rwjblue/agent-pr-alerts/releases/download/v0.3.1/agent-pr-alerts-v0.3.1-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/rwjblue/agent-pr-alerts/releases/assets/882853941"
 provenance = "github-attestations"
 
 [[tools.go]]
