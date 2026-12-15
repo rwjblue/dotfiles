@@ -62,8 +62,9 @@ run `mise run pi:settings` on each machine. It merges the checked-in keys into
 the local `~/.pi/agent/settings.json`: shared keys win, while other settings
 and Pi's generated state stay local. Credentials and sessions are not synced.
 
-The normal setup uses published npm packages for Pi Projects and the Agent PR
-Alerts extension, and a locked GitHub release for the Alerts CLI. Use
+Projects and Agent PR Alerts each use a published npm extension paired with
+a matching CLI from a locked GitHub release. Install the CLIs before loading
+the extensions in a fresh Pi session. Use
 `mise run personal:update` to check these and the other personal runtime tools.
 `mise run personal:update --apply` prepares pin and lock changes for review; it
 does not install anything. Review release notes, including any state migration

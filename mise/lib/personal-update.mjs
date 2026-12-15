@@ -5,10 +5,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const projects = '@rwjblue/pi-projects';
-const worker = '@rwjblue/pi-projects-worker';
 const alerts = '@rwjblue/pi-agent-pr-alerts';
 const durable = '@rwjblue/pi-durable-ui';
-const native = 'github:rwjblue/agent-pr-alerts';
+const native = (tool) => `github:rwjblue/${tool}`;
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const manifest = 'packages/pi/agent/settings.defaults.json';
 const launcher = 'mise/tasks/pi/durable-ui';
@@ -54,8 +53,8 @@ function publicVersion(metadata, name) {
   return version(metadata.version);
 }
 
-function nativeRelease() {
-  return JSON.parse(command('gh', ['api', 'repos/rwjblue/agent-pr-alerts/releases/latest']));
+function nativeRelease(tool) {
+  return JSON.parse(command('gh', ['api', `repos/rwjblue/${tool}/releases/latest`]));
 }
 
 function readGit(args, cwd) {
@@ -94,8 +93,8 @@ export function privateHamAlert(path, git = readGit) {
 // Splice only the generated native-tool table, leaving other tools and lock
 // metadata byte-for-byte intact. Keep the supported platforms from this repo's
 // existing lock policy; the GitHub backend can mistake GNU archives for musl.
-export function nativeLock(before, generated, next) {
-  const heading = `[[tools."${native}"]]`;
+export function nativeLock(before, generated, next, tool) {
+  const heading = `[[tools."${native(tool)}"]]`;
   function sections(text) {
     return text.split(/(?=^\[\[tools\.)/m);
   }
@@ -103,17 +102,17 @@ export function nativeLock(before, generated, next) {
   const index = current.findIndex((part) => part.startsWith(`${heading}\n`));
   const result = sections(generated).filter((part) => part.startsWith(`${heading}\n`) && part.includes(`\nversion = "${next}"\n`));
   if (index < 0 || result.length !== 1 || current.filter((part) => part.startsWith(`${heading}\n`)).length !== 1) {
-    throw new Error('expected one installed and one generated Alerts lock entry');
+    throw new Error(`expected one installed and one generated ${tool} lock entry`);
   }
   const generatedEntry = result[0];
   const actual = [...generatedEntry.matchAll(/^\[tools\..*\."platforms\.([^"]+)"\]$/gm)].map((match) => match[1]);
   if (actual.length !== platforms.length || !platforms.every((platform) => actual.includes(platform))) {
-    throw new Error('mise returned unexpected Alerts platforms');
+    throw new Error(`mise returned unexpected ${tool} platforms`);
   }
   for (const platform of platforms) {
     const file = platform === 'macos-arm64' ? platform : 'linux-x64';
-    const section = generatedEntry.split(`[tools."${native}"."platforms.${platform}"]\n`)[1].split('\n\n')[0];
-    if (!section.includes(`releases/download/v${next}/agent-pr-alerts-v${next}-${file}.tar.gz"`) ||
+    const section = generatedEntry.split(`[tools."${native(tool)}"."platforms.${platform}"]\n`)[1].split('\n\n')[0];
+    if (!section.includes(`url = "https://github.com/rwjblue/${tool}/releases/download/v${next}/${tool}-v${next}-${file}.tar.gz"`) ||
         !/^checksum = "sha256:[0-9a-f]{64}"$/m.test(section) || !section.includes('provenance = "github-attestations"')) {
       throw new Error(`missing verified native archive for ${platform}`);
     }
@@ -124,17 +123,17 @@ export function nativeLock(before, generated, next) {
   return current.join('');
 }
 
-function refreshNativeLock(root, nextConfig, before, next) {
+function refreshNativeLock(root, nextConfig, before, next, tool) {
   const scratch = mkdtempSync(join(tmpdir(), 'personal-mise-'));
   try {
     const candidate = join(scratch, 'config.toml');
     writeFileSync(candidate, nextConfig);
     writeFileSync(join(scratch, 'mise.lock'), before);
     cpSync(join(root, 'packages/mise/locks'), join(scratch, 'locks'), { recursive: true });
-    command('mise', ['lock', '--global', '--platform', platforms.join(','), `${native}@${next}`], {
+    command('mise', ['lock', '--global', '--platform', platforms.join(','), `${native(tool)}@${next}`], {
       cwd: root, env: { MISE_GLOBAL_CONFIG_FILE: candidate },
     });
-    return nativeLock(before, readFileSync(join(scratch, 'mise.lock'), 'utf8'), next);
+    return nativeLock(before, readFileSync(join(scratch, 'mise.lock'), 'utf8'), next, tool);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -145,14 +144,8 @@ export function update(root, options = {}, sources = { npm, nativeRelease, share
   const before = Object.fromEntries(paths.map((path) => [path, readFileSync(join(root, path), 'utf8')]));
   const after = { ...before };
   const packages = (name) => `"npm:${name}@`;
-  const nativePrefix = `"${native}" = { version = "`;
   const durablePrefix = `--package=${durable}@`;
-  const current = {
-    projects: pin(before[manifest], packages(projects)),
-    alerts: pin(before[manifest], packages(alerts)),
-    native: pin(before[config], nativePrefix),
-    durable: pin(before[launcher], durablePrefix, ' '),
-  };
+  const currentDurable = pin(before[launcher], durablePrefix, ' ');
   const log = options.log ?? console.log;
   function check(label, fn) {
     try {
@@ -166,43 +159,39 @@ export function update(root, options = {}, sources = { npm, nativeRelease, share
     return change;
   }
 
-  check(`Pi Projects (${current.projects})`, () => {
-    const candidate = sources.npm(projects);
-    const available = publicVersion(candidate, projects);
-    if (candidate.dependencies?.[worker] !== available ||
-        publicVersion(sources.npm(worker, available), worker) !== available) {
-      throw new Error(`Projects ${available} needs the exact matching published worker`);
-    }
-    return suggest(manifest, packages(projects), current.projects, available)
-      ? `→ ${available}; review registry/worker upgrade notes before applying to Pi`
-      : `up to date (published ${available})`;
-  });
+  function checkPair(label, tool, extension, reminder) {
+    const nativePrefix = `"${native(tool)}" = { version = "`;
+    const cliPin = pin(before[config], nativePrefix);
+    const piPin = pin(before[manifest], packages(extension));
+    check(`${label} (CLI ${cliPin}, Pi ${piPin})`, () => {
+      const release = sources.nativeRelease(tool);
+      const available = version(release.tag_name?.replace(/^v/, ''));
+      const assets = new Set(release.assets?.map(({ name }) => name));
+      if (release.draft || release.prerelease || release.tag_name !== `v${available}` ||
+          !['linux-x64', 'macos-arm64'].every((target) => assets.has(`${tool}-v${available}-${target}.tar.gz`))) {
+        throw new Error(`missing public native archives for ${available}`);
+      }
+      const pi = publicVersion(sources.npm(extension), extension);
+      if (pi !== available || newer(piPin, pi) || newer(cliPin, available)) {
+        throw new Error(`CLI ${available} and npm ${pi} differ or trail a pin; verify compatibility before a manual pin change`);
+      }
+      if (cliPin === available && piPin === pi) return 'up to date';
+      const nextConfig = after[config].replace(`${nativePrefix}${cliPin}"`, `${nativePrefix}${available}"`);
+      if (options.apply && nextConfig !== after[config]) {
+        after[lock] = sources.refreshNativeLock(root, nextConfig, after[lock], available, tool);
+      }
+      after[config] = nextConfig;
+      suggest(manifest, packages(extension), piPin, pi);
+      return `→ CLI and Pi ${available}; ${reminder}`;
+    });
+  }
 
-  check(`Agent PR Alerts (CLI ${current.native}, Pi ${current.alerts})`, () => {
-    const release = sources.nativeRelease();
-    const available = version(release.tag_name?.replace(/^v/, ''));
-    const assets = new Set(release.assets?.map(({ name }) => name));
-    if (release.draft || release.prerelease || release.tag_name !== `v${available}` ||
-        !['linux-x64', 'macos-arm64'].every((target) => assets.has(`agent-pr-alerts-v${available}-${target}.tar.gz`))) {
-      throw new Error(`missing public native archives for ${available}`);
-    }
-    const pi = publicVersion(sources.npm(alerts), alerts);
-    if (!newer(available, current.native) && !newer(pi, current.alerts)) return 'up to date';
-    if (pi !== available || newer(current.alerts, pi) || newer(current.native, available)) {
-      throw new Error(`CLI ${available} and npm ${pi} differ; verify compatibility before a manual pin change`);
-    }
-    const nextConfig = before[config].replace(`${nativePrefix}${current.native}"`, `${nativePrefix}${available}"`);
-    if (options.apply && nextConfig !== before[config]) {
-      after[lock] = sources.refreshNativeLock(root, nextConfig, before[lock], available);
-    }
-    after[config] = nextConfig;
-    suggest(manifest, packages(alerts), current.alerts, pi);
-    return `→ CLI and Pi ${available}; check the daemon version before switching a live profile`;
-  });
+  checkPair('Pi Projects', 'projects', projects, 'review registry upgrade notes before applying to Pi');
+  checkPair('Agent PR Alerts', 'agent-pr-alerts', alerts, 'check the daemon version before switching a live profile');
 
-  check(`Pi Durable UI (${current.durable})`, () => {
+  check(`Pi Durable UI (${currentDurable})`, () => {
     const available = publicVersion(sources.npm(durable), durable);
-    return suggest(launcher, durablePrefix, current.durable, available) ? `→ ${available}` : `up to date (published ${available})`;
+    return suggest(launcher, durablePrefix, currentDurable, available) ? `→ ${available}` : `up to date (published ${available})`;
   });
   check('shared_binutils', () => sources.sharedStatus(options.sharedPath));
   if (options.privateConfig) check('HamAlert CLI', () => sources.privateHamAlert(options.privateConfig));
