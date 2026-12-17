@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@openai/codex": "0.177.1"
+    "agent-browser": "0.45.1"
   }
 }
