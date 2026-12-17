@@ -48,8 +48,21 @@ workspace trust and other unmanaged settings stay in the regular local
 `~/.gemini/antigravity-cli/settings.json` file. The shared settings select
 Tokyo Night and Request Review mode. No launcher is needed.
 
-The installer links the shared agent instructions to `~/.gemini/AGENTS.md`.
-`agy` already discovers the shared skills in `~/.agents/skills/`.
+The installer links the shared agent instructions to `~/.gemini/AGENTS.md`,
+Antigravity lifecycle hooks from `packages/antigravity-cli/hooks.json` and
+`packages/antigravity-cli/hooks/` to `~/.gemini/config/`, and
+Antigravity-specific skills from `packages/antigravity-cli/skills/` to
+`~/.gemini/config/skills`. `agy` already discovers the shared skills in
+`~/.agents/skills/`.
+
+Use `/retitle` or `/retitle <focus hint>` in `agy` to rename the active
+conversation from its recent direction (and update the containing Rex tab when
+running in Rex). Unlike Pi's extension, it runs as a skill turn via the local
+`ConversationService` API; use built-in `/rename <title>` to set an exact title
+without a model turn. In Rex, the `rex-title-sync` hook mirrors the
+conversation's title (including auto-generated titles, resumed sessions, and
+`/rename` changes) to the containing Rex tab on session start, turn start, and
+turn stop.
 
 ### Pi configuration
 

@@ -1,0 +1,25 @@
+{
+  "rex-title-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/rex-title-sync.sh",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/rex-title-sync.sh",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/rex-title-sync.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}

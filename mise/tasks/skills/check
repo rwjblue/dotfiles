@@ -18,6 +18,18 @@ if [ -n "$dupes" ]; then
   status=1
 fi
 
+# Antigravity also reads ~/.agents/skills, so a skill must live in only one of these.
+agy_dupes=$(
+  for skill in packages/agents/skills/*/SKILL.md packages/antigravity-cli/skills/*/SKILL.md; do
+    if [ -e "$skill" ]; then basename "$(dirname "$skill")"; fi
+  done | sort | uniq -d
+)
+if [ -n "$agy_dupes" ]; then
+  echo "Skills present in both packages/agents/skills and packages/antigravity-cli/skills:"
+  echo "$agy_dupes" | sed 's/^/  /'
+  status=1
+fi
+
 # openspec-* skills are generated per tool by `openspec init`.
 for dir in .claude/skills/*/; do
   name=$(basename "$dir")

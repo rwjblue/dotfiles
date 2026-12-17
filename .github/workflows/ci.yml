@@ -22,13 +22,16 @@ jobs:
             if IFS= read -r first_line < "$path" && [[ "$first_line" == '#!'*bash* ]]; then
               scripts+=("$path")
             fi
-          done < <(git ls-files -z -- install scripts mise packages/mise/tasks packages/cursor packages/claude/hooks)
+          done < <(git ls-files -z -- install scripts mise packages/mise/tasks packages/cursor packages/claude/hooks packages/antigravity-cli)
           shellcheck --severity=warning --external-sources "${scripts[@]}"
 
   skills:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - uses: jdx/mise-action@v2
         with:
           install: false
