@@ -97,6 +97,7 @@ link_dotfile "packages/wezterm/"                                "$HOME/.config/w
 link_dotfile "packages/ghostty/"                                "$HOME/.config/ghostty"
 link_dotfile "packages/zellij/"                                 "$HOME/.config/zellij"
 link_dotfile "packages/rex/"                                    "${XDG_CONFIG_HOME:-$HOME/.config}/rex"
+link_dotfile "packages/leaf/"                                   "${XDG_CONFIG_HOME:-$HOME/.config}/leaf"
 link_dotfile "packages/ssh/rc"                                  "$HOME/.ssh/rc"
 onepassword_dir="$HOME/.config/1Password"
 if [ -L "$onepassword_dir" ]; then

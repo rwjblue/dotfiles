@@ -1,0 +1,5 @@
+[reader]
+# Upper bound for reading width; shrinks automatically on narrow panes.
+max_width = 160
+colorful_markdown = true
+hide_link_urls = true
