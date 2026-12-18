@@ -23,6 +23,16 @@
   interactive terminal client. Use chat for other clients, when I ask for it,
   or if opening Leaf fails. Keep the workflow's existing approval rules.
 
+## Autoland
+
+- When I say "autoland" (or "do the autoland flow") after we agree on a plan
+  or task, load and follow the `autoland` skill.
+- `autoland` only marks PRs ready and merges when the target repo's
+  `AGENTS.local.md`, `CLAUDE.local.md`, or `AGENTS.md` sets
+  `autonomy-ceiling: personal-autoland` (or `pi-autonomy-ceiling: personal-autoland`)
+  and the target is not an external upstream repo. Otherwise it clamps safely
+  to a draft PR.
+
 ## Email
 
 - When I ask you to write an email, reply, forward, or follow up, use the
