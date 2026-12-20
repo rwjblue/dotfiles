@@ -44,3 +44,5 @@
   delivery. This applies to every tool and to delegated work.
 - Use another mail provider or client only if I explicitly request it. If
   Fastmail can save a draft but cannot send it, leave it in Drafts and tell me.
+- Write personal emails and outbound replies in first-person singular (`I` /
+  `my`, not `we` / `our`) unless explicitly speaking for a team or group.
