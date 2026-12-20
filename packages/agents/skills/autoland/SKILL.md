@@ -159,7 +159,7 @@ Show the final commit message and PR URL in progress updates.
   depend on each other in the same repo, open them as a stack and link them
   with `../pr-land/SKILL.md`'s native-stack linking when supported.
 
-## 6. Run the CI and Codex review loop (capped at 2 fix rounds)
+## 6. Run the CI and Codex review loop
 
 Wait using the harness's native async notification/timer mechanism (for
 example `schedule` in Antigravity, or `agent-pr-alerts` plus a short bounded
@@ -195,16 +195,22 @@ for initial green CI.
   unavailable` is not yet set), stop and report it rather than looping — and
   suggest adding `codex-review: unavailable` to the repo's `AGENTS.local.md`.
 
-### Applying fixes and cap
+### Applying fixes and stopping conditions
 
 - Fold each fix into the PR's single commit per `../commit-shape/SKILL.md`,
   re-run the relevant local checks, and push one branch/bookmark at a time with
   lease protection (`jj git push --remote origin --bookmark <name>` or
   `git push --force-with-lease=refs/heads/<branch>:<observed-sha>`).
 - Update the PR description (`--body-file`) only if scope or claims changed.
-- Cap at **2 push-and-fix rounds** per PR. If CI or review findings remain
-  after round 2, stop and report the exact remaining blockers instead of
-  looping.
+- Keep iterating while each push makes clear forward progress (resolving real
+  CI failures or genuine review findings without reintroducing prior ones).
+- **Stop early when not making progress** instead of churning:
+  - The same CI failure or review finding recurs after an attempted fix.
+  - Fixes are oscillating or regressing previously passing checks/findings.
+  - A finding raises a non-trivial disagreement, design call, or scope expansion.
+- **Safety backstop:** cap at **5 push-and-fix rounds** per PR so a slow-moving
+  loop still terminates. Whenever you stop (stall or backstop), report the
+  exact remaining blockers and what was already tried.
 
 If the user placed a **pause point** on this PR (for example *"pause before
 merging the schema PR"*), stop once CI and Codex are clean and report that it
