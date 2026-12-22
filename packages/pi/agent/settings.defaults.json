@@ -15,8 +15,8 @@
     "npm:@rwjblue/pi-projects@0.4.0",
     "npm:@rwjblue/pi-agent-pr-alerts@0.3.1"
   ],
-  "defaultProvider": "google-ai-ultra",
-  "defaultModel": "gemini-4-neon",
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "subagents": {
     "defaultModel": "openai/gpt-6.2-sol:xhigh"
