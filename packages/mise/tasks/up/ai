@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -*- mode: sh; sh-shell: bash; -*-
-#MISE description="Update AI coding tools (opencode, claude-code, antigravity-cli, codex, openspec, agent-browser)"
+#MISE description="Update AI coding tools (opencode, claude-code, antigravity-cli, pi, codex, openspec, agent-browser)"
 
 set -euo pipefail
 
@@ -15,6 +15,7 @@ tools=(
   opencode
   claude-code
   antigravity-cli
+  npm:@earendil-works/pi-coding-agent
   npm:@openai/codex
   npm:@fission-ai/openspec
   npm:agent-browser
